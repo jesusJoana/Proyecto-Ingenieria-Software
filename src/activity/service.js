@@ -1,4 +1,5 @@
 export const ACTION_LABELS = {
+  forum_reply: "Respuesta en el foro",
   published: "Hallazgo publicado",
   edited: "Hallazgo actualizado",
   withdrawn: "Hallazgo retirado",
@@ -60,8 +61,18 @@ export function createActivityService(pool) {
     async notifications(user, page = 1) {
       return (
         await pool.query(
-          `SELECT ${fields},n.id AS notification_id,n.read_at FROM notifications n
-        JOIN activity_events e ON e.id=n.event_id JOIN found_objects f ON f.id=e.object_id
+          `SELECT e.id,e.object_id,e.claim_id,
+        CASE WHEN n.forum_message_id IS NOT NULL THEN 'forum_reply' ELSE e.action END AS action,
+        COALESCE(m.created_at,e.created_at) AS created_at,
+        CASE WHEN e.claim_id IS NOT NULL OR e.action='withdrawn' THEN e.details->>'reason' END AS reason,
+        CASE WHEN m.id IS NOT NULL THEN
+          CASE WHEN m.deleted_at IS NULL THEN u.username || ' ha respondido a tu mensaje en el foro'
+          ELSE 'Esta respuesta ha sido eliminada' END
+        ELSE f.object_type || ' encontrado en ' || f.campus END AS title,
+        m.id AS forum_message_id,m.root_id AS forum_root_id,
+        n.id AS notification_id,n.read_at FROM notifications n
+        LEFT JOIN activity_events e ON e.id=n.event_id LEFT JOIN found_objects f ON f.id=e.object_id
+        LEFT JOIN wall_messages m ON m.id=n.forum_message_id LEFT JOIN users u ON u.id=m.author_id
         WHERE n.recipient_id=$1 ORDER BY n.id DESC LIMIT 21 OFFSET $2`,
           [user, (page - 1) * 20],
         )

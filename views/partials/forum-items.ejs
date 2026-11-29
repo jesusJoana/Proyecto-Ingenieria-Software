@@ -1,0 +1,48 @@
+<% for (const m of items) { %>
+<article id="mensaje-<%= m.id %>" class="forum-message <%= m.root_id ? 'forum-reply' : '' %>" data-message="<%= m.id %>" data-root="<%= m.root_id || m.id %>" data-revision="<%= m.revision %>">
+  <header class="forum-message-header">
+    <strong><%= m.deleted_at ? 'Comentario eliminado' : '@' + m.username %></strong>
+    <time datetime="<%= new Date(m.created_at).toISOString() %>"><%= new Date(m.created_at).toLocaleString('es-ES') %></time>
+    <% if (m.edited_at && !m.deleted_at) { %><span class="forum-edited">Editado</span><% } %>
+  </header>
+  <% if (m.reply_to_id) { %><p class="forum-recipient">En respuesta a <%= m.reply_username ? '@' + m.reply_username : 'un comentario eliminado' %></p><% } %>
+  <% if (!m.deleted_at) { %>
+  <p class="forum-body"><%= m.body %></p>
+  <div class="forum-actions">
+    <form action="/foro/<%= m.id %>/valorar" method="post" data-vote>
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="revision" value="<%= m.revision %>">
+      <button type="submit" name="value" value="<%= m.own_vote===1?0:1 %>" data-value="1" aria-label="Me ha servido" aria-pressed="<%= m.own_vote===1 %>">👍 <span><%= m.likes %></span></button>
+      <button type="submit" name="value" value="<%= m.own_vote===-1?0:-1 %>" data-value="-1" aria-label="No me ha servido" aria-pressed="<%= m.own_vote===-1 %>">👎 <span><%= m.dislikes %></span></button>
+    </form>
+    <a href="/foro/hilo/<%= m.root_id || m.id %><%= m.root_id?'?focus='+m.id:'' %>#mensaje-<%= m.id %>">Enlace al mensaje</a>
+  </div>
+  <% if(!m.mine) { %>
+  <details class="forum-compose"><summary>Responder</summary>
+    <form action="/foro/comentarios" method="post" data-draft="reply-<%= m.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="parent" value="<%= m.id %>"><input type="hidden" name="request_key" value="<%= newKey() %>">
+      <label for="respuesta-<%= m.id %>">Tu respuesta</label><textarea id="respuesta-<%= m.id %>" name="body" maxlength="2000" required rows="3"></textarea>
+      <button class="btn btn-teal" type="submit">Enviar respuesta</button>
+    </form>
+  </details>
+  <% } %>
+  <% if(m.mine) { %>
+  <details class="forum-compose"><summary>Editar comentario</summary>
+    <form action="/foro/<%= m.id %>/editar" method="post" data-draft="edit-<%= m.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="revision" value="<%= m.revision %>">
+      <label for="editar-<%= m.id %>">Texto del comentario</label><textarea id="editar-<%= m.id %>" name="body" maxlength="2000" required rows="3"><%= m.body %></textarea>
+      <p class="form-text">Si cambias el texto, se reiniciarán sus valoraciones.</p><button class="btn btn-teal" type="submit">Guardar cambios</button>
+    </form>
+  </details>
+  <details class="forum-delete"><summary>Eliminar comentario</summary>
+    <p>Se eliminarán el texto y sus valoraciones. Las respuestas se conservarán.</p>
+    <form action="/foro/<%= m.id %>/eliminar" method="post"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="revision" value="<%= m.revision %>"><button class="btn btn-outline-danger" type="submit">Confirmar eliminación</button></form>
+  </details>
+  <% } %>
+  <% } %>
+  <% if(!m.root_id) { %>
+  <button type="button" class="btn btn-outline-secondary forum-open" data-replies="<%= m.id %>" aria-expanded="false" aria-controls="respuestas-<%= m.id %>">Ver respuestas (<span data-count><%= m.reply_count %></span>)</button>
+  <div id="respuestas-<%= m.id %>" class="forum-responses" data-thread="<%= m.id %>" hidden><div data-reply-list></div><button type="button" class="btn btn-outline-secondary" data-more-replies hidden>Cargar más respuestas</button></div>
+  <noscript><a href="/foro/hilo/<%= m.id %>">Abrir conversación y respuestas</a></noscript>
+  <% } %>
+</article>
+<% } %>

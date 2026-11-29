@@ -1,0 +1,28 @@
+<%- include('partials/found-page-start',{section:'forum'}) %>
+<link rel="stylesheet" href="/css/forum.css">
+<section class="forum" data-forum data-latest="<%= latest %>" data-focus="<%= focus || '' %>">
+  <p class="auth-kicker">Tu comunidad universitaria</p><h1>Foro de la comunidad</h1>
+  <p>Dudas, orientación e información práctica para ayudarnos.</p>
+  <p id="forum-rules" class="forum-rules">Comparte dudas e información práctica. No publiques anuncios de objetos perdidos o encontrados ni datos personales. Solo texto, sin fotos ni archivos. Máximo 2.000 caracteres.</p>
+  <div role="status" aria-live="polite" data-forum-status></div>
+  <button class="btn btn-outline-secondary forum-news" type="button" data-news hidden>Hay nuevos comentarios</button>
+  <% if(root) { %><a class="btn btn-outline-secondary mb-3" href="/foro">Volver al foro</a><% } else { %>
+  <form action="/foro/comentarios" method="post" class="forum-new" data-draft="new">
+    <input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="request_key" value="<%= newKey() %>">
+    <label for="comentario">Escribe tu comentario o duda</label>
+    <textarea id="comentario" name="body" rows="3" maxlength="2000" required aria-describedby="forum-rules" placeholder="¿Dónde puedo entregar un objeto encontrado?"></textarea>
+    <button class="btn btn-teal" type="submit">Publicar comentario</button>
+  </form>
+  <% } %>
+  <div data-comments><%- include('partials/forum-items',{items}) %></div>
+  <% if(!items.length) { %><p data-forum-empty>Todavía no hay comentarios. Puedes plantear la primera duda.</p><% } %>
+  <% if(next) { %><button type="button" class="btn btn-outline-secondary" data-more-comments data-before="<%= next %>">Cargar más</button><% } %>
+  <% if(root) { %>
+  <div data-initial-replies data-thread-id="<%= root.id %>" data-next="<%= replies.next || '' %>">
+    <% if(replies.fromMiddle) { %><a href="/foro/hilo/<%= root.id %>">Ver primeras respuestas</a><% } %>
+    <%- include('partials/forum-items',{items:replies.items}) %>
+  </div>
+  <% } %>
+</section>
+<script src="/js/forum.js" defer></script>
+<%- include('partials/found-page-end') %>

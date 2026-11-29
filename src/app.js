@@ -20,6 +20,7 @@ import { blockLegacyPostPhotos } from "./posts/legacy-photo-privacy.js";
 import { createPostsService } from "./posts/service.js";
 import { createClaimsRouter } from "./claims/routes.js";
 import { createActivityRouter } from "./activity/routes.js";
+import { createForumRouter } from "./forum/routes.js";
 import { protectAvatars } from "./auth/avatar-privacy.js";
 import { CATEGORIES, STATUSES } from "./posts/validation.js";
 import { createReverseGeocoder } from "./posts/geocoding.js";
@@ -96,6 +97,7 @@ export function createApp(config, { mailer = createMailer(config) } = {}) {
   app.use(createPostsRouter(pool, config.APP_ENV, { reverseGeocode: createReverseGeocoder(config.GEOCODER_URL) }));
   app.use(createClaimsRouter(pool, config.APP_ENV));
   app.use(createActivityRouter(pool));
+  app.use(createForumRouter(pool));
 
   // Página de inicio.
   app.get("/", async (req, res) => {

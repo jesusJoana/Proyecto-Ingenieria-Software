@@ -494,3 +494,5 @@ Cada desarrollador ejecutará la comprobación en **sus tres bases** después de
 | Alejandro | Pendiente | Pendiente | Pendiente |
 
 Esta autorización se limita a los datos locales de desarrollo. El historial funcional de la aplicación seguirá conservándose conforme a la especificación; el reinicio es una herramienta de desarrollo, no una acción del usuario de la aplicación.
+
+La migración `015_create-community-forum.js` añade respuestas, valoraciones, borrado lógico y avisos del foro; conserva las migraciones anteriores.

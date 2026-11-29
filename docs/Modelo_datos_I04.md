@@ -4,6 +4,8 @@ Actualización I05: la migración 013 añade la referencia pública opcional de 
 
 Diseño del 09/11/2026. Referencia: Especificación del sistema, apartados 4 y 5; caso I01-P11. La verificación de las máquinas se registra en Requisitos.xlsx.
 
+Actualización FOR del 29/11/2026: el alcance vigente de I08 se define en [Foro de la comunidad](Implementacion_I08.md). `wall_messages` es la base existente; la migración 015 implementa respuestas, valoraciones, eliminación y avisos. La migración 012 y el diseño original descrito a continuación se conservan como histórico. La 015 está aplicada en test/E2E y pendiente en desarrollo.
+
 ## Alcance
 
 La migración 012 añade el modelo de hallazgos, reclamaciones y comunicaciones. Las migraciones 001–011 se conservan. Las tablas anteriores siguen disponibles para la aplicación durante la transición; no se convierten sus datos ni se conectan sus publicaciones con reclamaciones nuevas. I05 adapta publicaciones y consulta; I06, reclamaciones y chat; I07, acciones de reserva e historial; I08, muro. La existencia del esquema no acredita esos recorridos de usuario.
