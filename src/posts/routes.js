@@ -2,7 +2,7 @@ import { Router } from "express";
 import { csrfToken, verifyCsrf } from "../auth/security.js";
 import { fieldErrors } from "../auth/validation.js";
 import { createPostsService, PostError } from "./service.js";
-import { parsePhoto, removePhoto, savePhoto, photoPath } from "./photos.js";
+import { parsePhoto, removePhoto, savePhotos, photoPath } from "./photos.js";
 import {
   CATEGORIES,
   STATUSES,
@@ -98,7 +98,7 @@ export function createPostsRouter(
   router.get("/publicaciones/nueva", onlyUser, (req, res) => {
     if (req.query.tipo === "perdido")
       return res.redirect(303, "/publicaciones");
-    return form(req, res, { values: postFormValues() });
+    return form(req, res, { values: postFormValues({ found_from: today() }) });
   });
   router.post(
     "/publicaciones",
@@ -115,21 +115,21 @@ export function createPostsRouter(
           values: postFormValues(req.body),
           errors,
         });
-      let key;
+      let keys = [];
       try {
-        if (req.file) key = await savePhoto(req.file, mode);
+        keys = await savePhotos(req.files, mode);
         const post = await posts.create(req.session.userId, {
           ...parsed.data,
-          photoKey: key,
+          photoKeys: keys,
         });
         return res.redirect(303, `/publicaciones/${post.id}`);
       } catch (e) {
-        await removePhoto(key, mode);
-        if (e.code !== "INVALID_PHOTO") throw e;
+        await Promise.all(keys.map(key => removePhoto(key, mode)));
+        if (e.code !== "INVALID_PHOTO" && !(e instanceof PostError && e.status === 422)) throw e;
         return form(req, res, {
           status: 422,
           values: postFormValues(req.body),
-          errors: { photo: "Sube una imagen JPG, PNG o WebP válida." },
+          errors: { photo: e instanceof PostError ? e.message : "Sube imágenes JPG, PNG o WebP válidas." },
         });
       }
     },
@@ -168,22 +168,22 @@ export function createPostsRouter(
           values: postFormValues(req.body),
           errors,
         });
-      let key;
+      let keys = [];
       try {
-        if (req.file) key = await savePhoto(req.file, mode);
+        keys = await savePhotos(req.files, mode);
         await posts.update(req.post.id, req.session.userId, {
           ...parsed.data,
-          photoKey: key,
+          photoKeys: keys,
         });
         return res.redirect(303, `/publicaciones/${req.post.id}`);
       } catch (e) {
-        await removePhoto(key, mode);
-        if (e.code !== "INVALID_PHOTO") throw e;
+        await Promise.all(keys.map(key => removePhoto(key, mode)));
+        if (e.code !== "INVALID_PHOTO" && !(e instanceof PostError && e.status === 422)) throw e;
         return form(req, res, {
           status: 422,
           post: req.post,
           values: postFormValues(req.body),
-          errors: { photo: "Sube una imagen JPG, PNG o WebP válida." },
+          errors: { photo: e instanceof PostError ? e.message : "Sube imágenes JPG, PNG o WebP válidas." },
         });
       }
     },

@@ -51,10 +51,5 @@ export async function fillFound(page, changes = {}) {
   ])
     await page.locator(`[name="${key}"]`).fill(values[key]);
   await page.getByLabel("Categoría").selectOption(values.category);
-  await page
-    .getByText("Referencia del campus en el mapa (opcional)", { exact: true })
-    .click();
-  await page.getByLabel("Latitud del campus").fill(values.campus_latitude);
-  await page.getByLabel("Longitud del campus").fill(values.campus_longitude);
   return values;
 }

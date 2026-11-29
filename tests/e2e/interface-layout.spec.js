@@ -62,6 +62,15 @@ test("pantallas compartidas legibles y sin desbordamiento en escritorio y móvil
         ),
         name + " " + width,
       ).toBe(true);
+      if (name === "conversacion") {
+        await expect(target.locator(".case-participants dd")).toHaveCount(2);
+        await expect(target.locator(".case-facts > div")).toHaveCount(4);
+        await expect(target.getByRole("heading", { name: "Información aportada por el reclamante" })).toBeVisible();
+        await expect(target.getByRole("button", { name: "Aceptar reclamación y reservar" })).toBeVisible();
+        const information = await target.locator(".case-workspace > section").boundingBox();
+        const actions = await target.locator("[data-claim-actions]").boundingBox();
+        if (width === 390) expect(information.y + information.height).toBeLessThanOrEqual(actions.y + 1);
+      }
       await target.screenshot({
         path: "test-results/ui/review-" + name + "-" + width + ".png",
         fullPage: true,
@@ -103,6 +112,16 @@ test("pantallas compartidas legibles y sin desbordamiento en escritorio y móvil
         "/publicaciones/" + unclaimed.id + "/reclamar",
         width,
       );
+    // Los filtros visibles deben describir la búsqueda enviada y poder limpiarse.
+    await page.goto("/publicaciones");
+    await page.getByLabel("Buscar objetos", { exact: true }).fill("objeto-sin-coincidencias-claridad");
+    await page.getByRole("button", { name: "Buscar", exact: true }).click();
+    await expect(page.getByLabel("Filtros aplicados")).toContainText("objeto-sin-coincidencias-claridad");
+    await expect(page.getByRole("heading", { name: "Resultados de la búsqueda" })).toBeVisible();
+    await expect(page.getByLabel("Buscar objetos", { exact: true })).toHaveValue("objeto-sin-coincidencias-claridad");
+    await page.getByRole("link", { name: "Limpiar filtros" }).click();
+    await expect(page.getByLabel("Buscar objetos", { exact: true })).toHaveValue("");
+    await expect(page.getByLabel("Filtros aplicados")).toHaveCount(0);
     expect(errors).toEqual([]);
   } finally {
     await anonymous.close();

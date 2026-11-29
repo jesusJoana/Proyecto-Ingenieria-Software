@@ -105,6 +105,10 @@ Mi actividad agrupa las pestañas Mis publicaciones y Mis reclamaciones. `/activ
 
 `interface.css` aporta tipografía, formularios, foco, espaciado y adaptación de las vistas; `activity-design.css` presenta las listas personales. Las tarjetas públicas usan iconos y no muestran la fotografía privada del hallazgo. La portada contiene su imagen dentro de la composición; el detalle separa datos públicos, mapa y panel privado. El diseño se comprueba a 1440 y 390 píxeles; esto no sustituye la aceptación en todos los dispositivos o navegadores.
 
+La revisión de claridad presenta los filtros aplicados junto a los resultados, cuyo contador indica solo la página visible. La fecha del hallazgo tiene etiqueta propia. En las reclamaciones, la cabecera identifica a ambas personas y el estado; la información privada y las acciones comparten una rejilla de escritorio, con la información primero en móvil. Los avisos pendientes incluyen el texto «Sin leer», además del color. Se mantienen las rutas, permisos, campos de formulario y selectores de actualización dinámica.
+
+El formulario de hallazgo diferencia información pública y privada con leyendas, texto de visibilidad y estilos distintos. La ruta GET de alta propone `today()` como fecha inicial; el POST con errores y la edición no aplican ese valor por defecto. Se elimina el selector de campus independiente del formulario: el alta usa el punto privado original y la derivación redondeada existente del servidor. En edición se conserva la referencia pública almacenada y el lugar original. Los controles del mapa de custodia están plegados; al desplegarse se actualiza el tamaño del mapa, sin solicitar geolocalización automáticamente.
+
 ### 5.2. Contratos de acceso
 
 | Interfaz | Contrato |
@@ -165,7 +169,9 @@ La aceptación reserva el hallazgo y deja el resto en espera. Sin confirmaciones
 
 ### 6.3. Migraciones y reconstrucción
 
-El repositorio contiene 001–015: identidad/sesiones/perfil (001–003), intercambios y valoraciones históricos (004–006), amigos (007), publicaciones anteriores (008), ubicaciones (009), recuperación (010), adjuntos (011), flujo de hallazgos/reclamaciones (012), referencia pública del campus (013), posiciones privadas (014) y foro (015).
+El repositorio contiene 001–016: identidad/sesiones/perfil (001–003), intercambios y valoraciones históricos (004–006), amigos (007), publicaciones anteriores (008), ubicaciones (009), recuperación (010), adjuntos (011), flujo de hallazgos/reclamaciones (012), referencia pública del campus (013), posiciones privadas (014) foro (015) y galería privada (016).
+
+La migración 016 incorpora photo_keys (hasta cinco UUID) y convierte la foto existente en la primera imagen. Se conserva photo_key para compatibilidad y lectura de versiones anteriores. El servidor valida cada archivo, limpia los nuevos archivos si falla el lote y limita la galería dentro del bloqueo de edición del hallazgo, también ante cambios concurrentes. Las fotos retiradas permanecen disponibles únicamente al autor en las versiones históricas.
 
 Se aplican solo las pendientes con los comandos del manual de base de datos. No se modifican migraciones ya compartidas. El estado aplicado de cada equipo debe comprobarse en ese equipo; la presencia de los archivos no lo acredita.
 

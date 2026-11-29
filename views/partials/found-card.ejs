@@ -4,7 +4,7 @@
 <p class="found-category"><%= categories[post.category] || post.category %></p>
 <h2><a href="/publicaciones/<%= post.id %>"><%= post.title %></a></h2>
 <p class="found-location"><svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg><span><%= post.university %> · <%= post.campus %><small><%= post.general_area %></small></span></p>
-<p class="found-date"><%= post.found_from %><% if(post.found_until!==post.found_from){ %> – <%= post.found_until %><% } %></p>
+<p class="found-date"><span class="data-label">Fecha del hallazgo</span><%= post.found_from %><% if(post.found_until!==post.found_from){ %> – <%= post.found_until %><% } %></p>
 <div class="found-card-footer"><span>Publicado por @<%= post.author_username %></span><a href="/publicaciones/<%= post.id %>" aria-label="Ver hallazgo: <%= post.title %>"><svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></div>
 </div>
 </article>

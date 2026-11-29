@@ -1,6 +1,6 @@
 /**
  * Foto privada opcional del hallazgo, aislada por entorno:
- * multer en memoria (5 MB, una foto, JPG/PNG/WebP), comprobación y
+ * multer en memoria (5 MB, hasta cinco fotos, JPG/PNG/WebP), comprobación y
  * conversión con sharp y nombre aleatorio .webp.
  */
 import { mkdir, unlink, writeFile } from "node:fs/promises";
@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import multer from "multer";
 import sharp from "sharp";
 
+export const PHOTO_MAX_COUNT = 5;
 export const PHOTO_MAX_BYTES = 5 * 1024 * 1024;
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_PIXELS = 20_000_000;
@@ -37,12 +38,12 @@ function invalidPhoto() {
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: PHOTO_MAX_BYTES, files: 1 },
+  limits: { fileSize: PHOTO_MAX_BYTES, files: PHOTO_MAX_COUNT },
   fileFilter(req, file, callback) {
     if (PHOTO_TYPES.includes(file.mimetype)) return callback(null, true);
     return callback(invalidPhoto());
   },
-}).single("photo");
+}).array("photo", PHOTO_MAX_COUNT);
 
 /**
  * Lee el formulario multipart. Los errores de la foto no cortan la petición:
@@ -55,7 +56,7 @@ export function parsePhoto(req, res, next) {
       req.photoError =
         error.code === "LIMIT_FILE_SIZE"
           ? "La foto debe ocupar como máximo 5 MB."
-          : "Solo puedes subir una foto.";
+          : "Solo puedes subir hasta cinco fotos.";
       return next();
     }
     if (error.code === "INVALID_PHOTO") {
@@ -99,5 +100,17 @@ export async function removePhoto(key, mode) {
     await unlink(photoPath(key, mode));
   } catch (error) {
     if (error.code !== "ENOENT") console.error(error);
+  }
+}
+
+/** Guarda todo el lote o retira los archivos nuevos si alguno falla. */
+export async function savePhotos(files = [], mode) {
+  const keys = [];
+  try {
+    for (const file of files) keys.push(await savePhoto(file, mode));
+    return keys;
+  } catch (error) {
+    await Promise.all(keys.map((key) => removePhoto(key, mode)));
+    throw error;
   }
 }

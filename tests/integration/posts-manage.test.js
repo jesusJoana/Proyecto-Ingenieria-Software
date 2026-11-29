@@ -1,6 +1,10 @@
 import { beforeAll, afterAll, expect, test } from "vitest";
 import request from "supertest";
 import sharp from "sharp";
+import { randomUUID } from "node:crypto";
+import { readdir } from "node:fs/promises";
+import { photoDirectory } from "../../src/posts/photos.js";
+import { postSchema } from "../../src/posts/validation.js";
 import {
   foundFixture,
   publish,
@@ -116,7 +120,7 @@ test("sustituir/quitar foto conserva fotos históricas privadas", async () => {
   await submit(
     f.author,
     `/publicaciones/${id}/editar`,
-    validFound(),
+    validFound({ remove_photos: original }),
     await image(),
   ).expect(303);
   const replacement = (await service.findById(id, f.author.id)).private
@@ -355,4 +359,55 @@ test("devuelto se oculta al visitante, mantiene acceso del reclamante y bloquea 
   expect((await service.search({ q: "DevueltoUnicoI05" })).posts).toHaveLength(
     0,
   );
+});
+
+
+test("galería privada: varias fotos, retirada individual, historial y permisos", async () => {
+  const photo = await image();
+  const req = submit(f.author, "/publicaciones");
+  for (let i=0;i<3;i++) req.attach("photo", photo.buffer, photo.options);
+  const response = await req.expect(303); const id=response.headers.location.split("/").pop();
+  const original=(await service.findById(id,f.author.id)).private.photo_keys;
+  expect(original).toHaveLength(3);
+  for (const key of original) {
+    await f.author.agent.get(`/publicaciones/${id}/fotos/${key}`).expect(200);
+    await f.other.agent.get(`/publicaciones/${id}/fotos/${key}`).expect(404);
+  }
+  expect((await service.findById(id,f.other.id)).private).toBeUndefined();
+  await submit(f.author,`/publicaciones/${id}/editar`,validFound({remove_photos:original[1]}),photo).expect(303);
+  const updated=(await service.findById(id,f.author.id)).private.photo_keys;
+  expect(updated).toHaveLength(3); expect(updated).toContain(original[0]); expect(updated).not.toContain(original[1]);
+  expect((await service.versions(id,f.author.id)).at(-1).private_data.photo_keys).toEqual(original);
+  await f.author.agent.get(`/publicaciones/${id}/fotos/${original[1]}`).expect(200);
+  await submit(f.other,`/publicaciones/${id}/editar`,validFound({remove_photos:original[0]})).expect(403);
+  await submit(f.author,`/publicaciones/${id}/editar`,validFound({remove_photos:randomUUID()})).expect(422);
+  expect((await service.findById(id,f.author.id)).private.photo_keys).toEqual(updated);
+});
+
+test("galería: límite total y lote inválido no dejan archivos ni cambios parciales", async () => {
+  const photo=await image(); const before=(await readdir(photoDirectory("test"))).sort();
+  const req=submit(f.author,"/publicaciones");
+  req.attach("photo",photo.buffer,photo.options).attach("photo",Buffer.from("no es imagen"),photo.options);
+  await req.expect(422);
+  expect((await readdir(photoDirectory("test"))).sort()).toEqual(before);
+  const tooMany=submit(f.author,"/publicaciones");
+  for(let i=0;i<6;i++) tooMany.attach("photo",photo.buffer,photo.options);
+  await tooMany.expect(422);
+  const id=await publish(f,{},photo);
+  const current=(await readdir(photoDirectory("test"))).sort();
+  const excess=submit(f.author,`/publicaciones/${id}/editar`);
+  for(let i=0;i<5;i++) excess.attach("photo",photo.buffer,photo.options);
+  await excess.expect(422);
+  expect((await service.findById(id,f.author.id)).private.photo_keys).toHaveLength(1);
+  expect((await readdir(photoDirectory("test"))).sort()).toEqual(current);
+});
+
+test("galería: ediciones concurrentes respetan el máximo y conservan las fotos previas", async () => {
+  const data=postSchema.parse(validFound());
+  const original=[randomUUID(),randomUUID(),randomUUID()];
+  const {id}=await service.create(f.author.id,{...data,photoKeys:original});
+  const results=await Promise.allSettled([1,2].map(() => service.update(id,f.author.id,{...data,photoKeys:[randomUUID(),randomUUID()]})));
+  expect(results.filter(r=>r.status==='fulfilled')).toHaveLength(1);
+  const saved=(await service.findById(id,f.author.id)).private.photo_keys;
+  expect(saved).toHaveLength(5);expect(saved).toEqual(expect.arrayContaining(original));
 });

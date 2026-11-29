@@ -1,6 +1,6 @@
 # Manual 2 · Base de datos de ReFind
 
-Revisión documental · 29 de noviembre de 2026 · Esquema 001–015. Cada instalación debe comprobar su estado aplicado.
+Revisión documental · 29 de noviembre de 2026 · Esquema 001–016. Cada instalación debe comprobar su estado aplicado.
 
 <!-- indice-inicio -->
 ## Índice
@@ -351,6 +351,7 @@ Las tablas de ReFind no se crean a mano en `psql` ni en pgAdmin. Están definida
 | `013_add-public-campus-reference.js` | Referencia pública opcional del campus, pareja de coordenadas y rangos |
 | `014_add-private-positions.js` | Posiciones y precisión privadas del hallazgo y su custodia |
 | `015_create-community-forum.js` | Respuestas, votos, borrado lógico y avisos del foro |
+| `016_add-found-photo-gallery.js` | Galería privada de hasta cinco fotos; conserva la foto existente |
 
 El [diseño vigente](Diseno_sistema_ReFind.md#6-datos-y-persistencia) describe tablas, relaciones y restricciones. Hallazgos, reclamaciones, devolución y foro utilizan ya ese esquema; las tablas históricas se conservan sin reactivar las funciones retiradas.
 
@@ -383,7 +384,7 @@ npm.cmd run db:migrate:e2e
 Cada comando enumera las migraciones aplicadas y termina con el total correspondiente. Con los doce archivos actuales, una base vacía termina así (con `test` y `e2e` en los otros dos):
 
 ```text
-development: 15 migraciones aplicadas.
+development: 16 migraciones aplicadas.
 ```
 
 Si aparece `relation "users" already exists`, existe una discrepancia entre las tablas y el historial de migraciones. No borrar tablas sueltas ni marcar migraciones manualmente. Para datos locales desechables utilizar el procedimiento común de reconstrucción del apartado 5.
@@ -525,4 +526,6 @@ La migración `015_create-community-forum.js` añade respuestas, valoraciones, b
 
 ## Estado de validación
 
-Los ejemplos de instalación vacía corresponden a las 15 migraciones actuales. Tras actualizar un clon se aplican solo las pendientes; no se reconstruye la base para una actualización ordinaria. Registrar por equipo y entorno la salida real, fecha y commit. Las comprobaciones automatizadas e históricas están enlazadas en [Pruebas del sistema](Pruebas_sistema_ReFind.md#9-evidencias-y-límites); no acreditan la instalación de otro desarrollador.
+La migración 016 conserva la fotografía existente y habilita varias por hallazgo. Detener la aplicación, ejecutar `npm.cmd run db:migrate` y reiniciarla con `npm.cmd run dev`. No requiere reconstruir ni vaciar la base.
+
+Los ejemplos de instalación vacía corresponden a las 16 migraciones actuales. Tras actualizar un clon se aplican solo las pendientes; no se reconstruye la base para una actualización ordinaria. Registrar por equipo y entorno la salida real, fecha y commit. Las comprobaciones automatizadas e históricas están enlazadas en [Pruebas del sistema](Pruebas_sistema_ReFind.md#9-evidencias-y-límites); no acreditan la instalación de otro desarrollador.

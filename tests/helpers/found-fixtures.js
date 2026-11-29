@@ -25,7 +25,7 @@ export async function cleanupFound(pool, ids, mode = "test") {
   if (!ids.length) return;
   const keys = (
     await pool.query(
-      `SELECT DISTINCT private_data->>'photo_key' AS key FROM found_object_versions WHERE object_id IN (SELECT id FROM found_objects WHERE author_id=ANY($1::bigint[]))`,
+      `SELECT DISTINCT jsonb_array_elements_text(CASE WHEN jsonb_array_length(COALESCE(private_data->'photo_keys','[]'::jsonb))>0 THEN private_data->'photo_keys' ELSE jsonb_build_array(private_data->>'photo_key') END) AS key FROM found_object_versions WHERE object_id IN (SELECT id FROM found_objects WHERE author_id=ANY($1::bigint[]))`,
       [ids],
     )
   ).rows

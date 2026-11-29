@@ -1,7 +1,8 @@
 import { beforeAll, afterAll, test, expect } from "vitest";
 import { temporaryPostgres } from "../helpers/temporary-postgres.js";
 import { applyMigrations } from "../../scripts/lib/database-reset.js";
-let db, c, author, root;
+let db, c, author, root, oldObject;
+const oldPhoto="11111111-1111-4111-8111-111111111111";
 beforeAll(async () => {
   db = await temporaryPostgres();
   c = await db.client();
@@ -17,7 +18,11 @@ beforeAll(async () => {
       [author],
     )
   ).rows[0].id;
-  expect(await applyMigrations(c)).toHaveLength(1);
+  await c.query("BEGIN");
+  oldObject=(await c.query(`INSERT INTO found_objects(author_id,category,object_type,university,campus,general_area,found_from,found_until) VALUES($1,'other','Objeto','Universidad','Campus','Zona',CURRENT_DATE,CURRENT_DATE) RETURNING id`,[author])).rows[0].id;
+  await c.query("INSERT INTO found_object_private(object_id,distinguishing_details,photo_key) VALUES($1,'Detalles privados',$2)",[oldObject,oldPhoto]);
+  await c.query("COMMIT");
+  expect(await applyMigrations(c)).toHaveLength(2);
 }, 60000);
 afterAll(async () => {
   await c?.end();
@@ -77,4 +82,10 @@ test("integridad de hilos, votos y origen de avisos", async () => {
       [author, root, reply],
     ),
   ).rejects.toMatchObject({ code: "23514" });
+});
+
+test("016 conserva la foto anterior y limita la galería a cinco imágenes", async () => {
+  expect((await c.query("SELECT photo_key,photo_keys FROM found_object_private WHERE object_id=$1",[oldObject])).rows[0]).toEqual({photo_key:oldPhoto,photo_keys:[oldPhoto]});
+  await expect(c.query("UPDATE found_object_private SET photo_keys=$2 WHERE object_id=$1",[oldObject,Array(6).fill(oldPhoto)])).rejects.toMatchObject({code:"23514"});
+  expect(await applyMigrations(c)).toEqual([]);
 });

@@ -71,6 +71,7 @@ test("captura puntual, revisión, dirección opcional, privacidad y cambio de cu
   const custody = page.locator(
     '[data-private-location][data-prefix="custody"]',
   );
+  await custody.getByText("Añadir ubicación precisa (opcional y privada)", { exact: true }).click();
   await custody
     .getByRole("button", { name: /Usar mi ubicación actual/ })
     .click();

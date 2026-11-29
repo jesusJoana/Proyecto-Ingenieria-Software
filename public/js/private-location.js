@@ -1,4 +1,4 @@
-/* Captura puntual. Las coordenadas privadas nunca alimentan el mapa público. */
+/* Captura puntual. El servidor publica solo la referencia redondeada del hallazgo. */
 (() => {
   for (const section of document.querySelectorAll("[data-private-location]")) {
     const lat = section.querySelector("[data-private-lat]"),
@@ -198,6 +198,9 @@
       request?.abort();
       autoDescription = null;
       addressStatus.textContent = "";
+    });
+    section.querySelector("details")?.addEventListener("toggle", (event) => {
+      if (event.target.open && (map || (lat.value !== "" && lng.value !== ""))) display();
     });
     if (lat.value !== "" && lng.value !== "") {
       display();

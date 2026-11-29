@@ -148,7 +148,7 @@ npm.cmd run db:migrate:test
 npm.cmd run db:migrate:e2e
 ```
 
-Crean las tablas y actualizan el esquema de ReFind en las tres bases. En una instalación nueva, cada comando debe terminar con `15 migraciones aplicadas.` (001–015 en la revisión documentada; si el repositorio incorpora nuevas migraciones, el total será el que contenga esa revisión); después de un `git pull`, se aplican solo las pendientes. Si se repite sin cambios, debe indicar `no hay migraciones pendientes.` Si falla, o para comprobar las tablas creadas, seguir el [manual de base de datos, apartado 3.4](Manual_base_datos_ReFind.md#34-crear-las-tablas-con-las-migraciones).
+Crean las tablas y actualizan el esquema de ReFind en las tres bases. En una instalación nueva, cada comando debe terminar con `16 migraciones aplicadas.` (001–016 en la revisión documentada; si el repositorio incorpora nuevas migraciones, el total será el que contenga esa revisión); después de un `git pull`, se aplican solo las pendientes. Si se repite sin cambios, debe indicar `no hay migraciones pendientes.` Si falla, o para comprobar las tablas creadas, seguir el [manual de base de datos, apartado 3.4](Manual_base_datos_ReFind.md#34-crear-las-tablas-con-las-migraciones).
 
 Cuando después de `git pull` lleguen migraciones nuevas, volver a ejecutar estos tres comandos.
 

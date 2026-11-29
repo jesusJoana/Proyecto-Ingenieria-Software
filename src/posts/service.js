@@ -49,7 +49,7 @@ export function createPostsService(pool) {
       `INSERT INTO found_object_versions(object_id,version,public_data,private_data)
  SELECT f.id,COALESCE((SELECT max(version) FROM found_object_versions WHERE object_id=f.id),0)+1,
  jsonb_build_object('category',f.category,'object_type',f.object_type,'university',f.university,'campus',f.campus,'general_area',f.general_area,'found_from',f.found_from,'found_until',f.found_until,'campus_latitude',f.campus_latitude,'campus_longitude',f.campus_longitude),
- jsonb_build_object('distinguishing_details',p.distinguishing_details,'exact_location',p.exact_location,'deposit_location',p.deposit_location,'photo_key',p.photo_key) || jsonb_build_object(${POSITION_FIELDS.map((k) => `'${k}',p.${k}`).join(",")})
+ jsonb_build_object('distinguishing_details',p.distinguishing_details,'exact_location',p.exact_location,'deposit_location',p.deposit_location,'photo_key',p.photo_key,'photo_keys',p.photo_keys) || jsonb_build_object(${POSITION_FIELDS.map((k) => `'${k}',p.${k}`).join(",")})
  FROM found_objects f JOIN found_object_private p ON p.object_id=f.id WHERE f.id=$1`,
       [id],
     );
@@ -65,6 +65,8 @@ export function createPostsService(pool) {
   return {
     async create(author, data) {
       return transaction(async (c) => {
+        const photos = data.photoKeys ?? (data.photoKey ? [data.photoKey] : []);
+        if (photos.length > 5) throw new PostError(422, "Puedes guardar hasta 5 fotos por publicación.");
         const {
           rows: [post],
         } = await c.query(
@@ -72,11 +74,12 @@ export function createPostsService(pool) {
           [author, ...PUBLIC_FIELDS.map((k) => data[k])],
         );
         await c.query(
-          `INSERT INTO found_object_private(object_id,distinguishing_details,exact_location,deposit_location,photo_key) VALUES ($1,$2,$3,$4,$5)`,
+          `INSERT INTO found_object_private(object_id,distinguishing_details,exact_location,deposit_location,photo_key,photo_keys) VALUES ($1,$2,$3,$4,$5,$6)`,
           [
             post.id,
             ...PRIVATE_FIELDS.map((k) => data[k] || null),
-            data.photoKey ?? null,
+            photos[0] ?? null,
+            photos,
           ],
         );
         await c.query(
@@ -142,7 +145,7 @@ export function createPostsService(pool) {
         const {
           rows: [privateRow],
         } = await pool.query(
-          `SELECT distinguishing_details,exact_location,deposit_location,photo_key,${POSITION_FIELDS.join(",")} FROM found_object_private WHERE object_id=$1`,
+          `SELECT distinguishing_details,exact_location,deposit_location,photo_key,photo_keys,${POSITION_FIELDS.join(",")} FROM found_object_private WHERE object_id=$1`,
           [id],
         );
         result.private = privateRow;
@@ -179,15 +182,17 @@ export function createPostsService(pool) {
           `UPDATE found_objects SET ${PUBLIC_FIELDS.map((k, i) => `${k}=$${i + 2}`).join(",")},updated_at=now() WHERE id=$1`,
           [id, ...PUBLIC_FIELDS.map((k) => data[k])],
         );
+        const stored = (await c.query("SELECT photo_key,photo_keys FROM found_object_private WHERE object_id=$1", [id])).rows[0];
+        const previous = stored.photo_keys.length ? stored.photo_keys : (stored.photo_key ? [stored.photo_key] : []);
+        const remove = data.remove_photos ?? [];
+        if (remove.some(key => !previous.includes(key))) throw new PostError(422, "La selección de fotos ha cambiado. Recarga el formulario.");
+        const keep = data.removePhoto || data.photoKey !== undefined ? [] : previous.filter(key => !remove.includes(key));
+        const photos = [...keep, ...(data.photoKeys ?? (data.photoKey ? [data.photoKey] : []))];
+        if (photos.length > 5) throw new PostError(422, "Puedes guardar hasta 5 fotos por publicación. Quita alguna antes de añadir más.");
         await c.query(
           `UPDATE found_object_private SET distinguishing_details=$2,exact_location=COALESCE(exact_location,$3),deposit_location=$4,
- photo_key=CASE WHEN $5 THEN $6::uuid ELSE photo_key END WHERE object_id=$1`,
-          [
-            id,
-            ...PRIVATE_FIELDS.map((k) => data[k] || null),
-            data.photoKey !== undefined || data.removePhoto,
-            data.photoKey ?? null,
-          ],
+           photo_key=$5,photo_keys=$6 WHERE object_id=$1`,
+          [id, ...PRIVATE_FIELDS.map(k => data[k] || null), photos[0] ?? null, photos],
         );
         // Cambiar la custodia nunca modifica las coordenadas originales del hallazgo.
         const custody = POSITION_FIELDS.filter((k) => k.startsWith("custody_"));
@@ -254,8 +259,8 @@ export function createPostsService(pool) {
         (
           await pool.query(
             `SELECT 1 FROM found_objects f WHERE f.id=$1 AND f.author_id=$2 AND
- (EXISTS(SELECT 1 FROM found_object_private p WHERE p.object_id=f.id AND p.photo_key=$3::uuid) OR
- EXISTS(SELECT 1 FROM found_object_versions v WHERE v.object_id=f.id AND v.private_data->>'photo_key'=$3::text))`,
+ (EXISTS(SELECT 1 FROM found_object_private p WHERE p.object_id=f.id AND (p.photo_key=$3::uuid OR $3::uuid=ANY(p.photo_keys))) OR
+ EXISTS(SELECT 1 FROM found_object_versions v WHERE v.object_id=f.id AND (v.private_data->>'photo_key'=$3::text OR (v.private_data->'photo_keys') ? $3::text)))`,
             [id, author, key],
           )
         ).rowCount,

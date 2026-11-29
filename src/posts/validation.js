@@ -128,6 +128,8 @@ export function createPostSchema(now = () => new Date()) {
       campus_latitude: coordinate(85),
       campus_longitude: coordinate(180),
       remove_photo: z.literal("1").optional(),
+      remove_photos: z.union([z.string().uuid(), z.array(z.string().uuid()).max(5)])
+        .optional().transform(value => value === undefined ? [] : Array.isArray(value) ? value : [value]),
     })
     .superRefine((data, ctx) => {
       for (const prefix of ["found", "custody"]) {
@@ -224,12 +226,12 @@ export function parseSearch(query = {}) {
   return { filters, invalid };
 }
 export function postFormValues(body = {}) {
-  return Object.fromEntries(
+  return { remove_photos: (Array.isArray(body.remove_photos) ? body.remove_photos : [body.remove_photos]).filter(v => typeof v === "string").slice(0, 5), ...Object.fromEntries(
     FIELDS.map((key) => [
       key,
       typeof body[key] === "string" ? body[key].slice(0, 2100) : "",
     ]),
-  );
+  ) };
 }
 export function isValidPostId(value) {
   return (
