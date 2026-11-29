@@ -1,5 +1,8 @@
 # Revisión manual de I05 antes del commit
 
+**Seguimiento al 29/11/2026:** I05 revisada y publicada en `67b7c41` según el seguimiento registrado. Este guion no es un acta de ejecución caso por caso. Los estados anteriores se conservan como contexto; resultados automáticos actuales en [la evidencia del 28/11](../tests/evidence/REV-2026-11-28.md).
+
+
 Estado: pendiente de ejecución y aceptación por Jesús. Las pruebas automáticas no sustituyen esta revisión.
 
 ## Preparación

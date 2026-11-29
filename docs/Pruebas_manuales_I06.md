@@ -1,5 +1,8 @@
 # Revisión manual de I06 antes del commit
 
+**Seguimiento al 29/11/2026:** I06 revisada y publicada en `06d577d` según el seguimiento registrado. Este guion no es un acta de ejecución caso por caso. Los estados anteriores se conservan como contexto; resultados automáticos actuales en [la evidencia del 28/11](../tests/evidence/REV-2026-11-28.md).
+
+
 Estado: pendiente de revisión por Jesús. I06 añade reclamación y conversación privada; aceptar, rechazar, cancelar y devolver se implementan en I07.
 
 ## Preparación

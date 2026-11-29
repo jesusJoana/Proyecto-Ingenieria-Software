@@ -15,9 +15,20 @@ Repositorio Proyecto Ingeniería del Software
 
 La [especificación del sistema](docs/Especificación%20del%20sistema.docx) define el alcance vigente. El catálogo de requisitos y la planificación versionada se encuentran en [docs/Requisitos.xlsx](docs/Requisitos.xlsx). Las pruebas previstas y su cobertura se describen en [tests/README.md](tests/README.md).
 
-El cambio desde `v1.0.0` se organiza en nueve tareas, cada una correspondiente a una iteración: hoja **Planning**, filas **165–173** (I01–I09). Incluye alcance, dependencias, documentación, código, pruebas y criterios de cierre. Jesús asume estas iteraciones con objetivo de trabajo el 09/11/2026. Las estimaciones anteriores de I03–I09 (140–218 h) requieren revisar I04 para incluir el reinicio de bases y la verificación por equipo y evidencian riesgo de no completar el objetivo diario; no son horas reales.
+**Estado conciliado el 29/11/2026.** La última verificación ejecutada fue el 28/11/2026 sobre `55cb5ef`: entorno correcto, **510 pruebas unitarias/de integración y 21 E2E superadas**, y **14 migraciones aplicadas en los tres entornos**. [Evidencia y límites](tests/evidence/REV-2026-11-28.md).
 
-I01, I02 e I03 permanecen en curso. Están validadas las reglas de privacidad, permisos, rechazo y nueva reclamación, reserva, cancelación, confirmación parcial, devolución, edición, retirada y acceso al historial. Los límites, formatos, filtros y mapa de I05 están validados y recogidos en la especificación. Siguen pendientes los criterios propios de las iteraciones posteriores y la aceptación no funcional. Las tarjetas y los ajustes editoriales sin cambio de requisitos se aplazan a I09 y no bloquean la implementación. El plazo definitivo de conservación y la eliminación de datos se definen antes de usar datos personales reales.
+| Trabajo | Estado acreditado | Pendiente |
+| --- | --- | --- |
+| I01–I03: reglas, documentación y planificación | En curso; reglas principales implementadas y documentadas | Criterios del muro, aceptación no funcional y conciliación de esfuerzo/decisiones |
+| I04: modelo y entornos | Publicada en `b2b1bfc`; comprobación local de migraciones actualizada hasta la 014 | 15 verificaciones de los otros cinco equipos y datos de seguimiento |
+| I05: publicación y consulta | Revisada/publicada en `67b7c41`; regresión actual superada | Datos de esfuerzo y aceptación integrada en I09 |
+| I06: reclamaciones y chat | Revisada/publicada en `06d577d`; regresión actual superada | Datos de esfuerzo y aceptación integrada en I09 |
+| I07: devolución, estados y actividad | Publicada en `7528238`; regresión actual superada | Registro de aceptación manual detallada y datos de seguimiento; no se declara cerrada |
+| UBI: ubicación privada y custodia | Publicada en `55cb5ef`; migración 014 y pruebas verificadas | Prueba física de geolocalización y decisión/configuración del proveedor opcional de direcciones |
+| I08: muro general | Tabla disponible; funcionalidad pendiente | Acordar alcance, documentar, implementar y probar |
+| I09: aceptación final | Pendiente | Dispositivos, navegadores, rendimiento, recorridos completos, tarjetas y documentación final |
+
+Las fechas objetivo y estimaciones del 09/11/2026 se conservan como histórico, no como un calendario vigente ni horas reales. No se asigna una nueva fecha de fin sin acordarla. El plazo definitivo de conservación y la eliminación de datos siguen abiertos antes de usar datos personales reales.
 
 El Excel contiene cinco hojas: **Requisitos**, **Planning**, **Seguimiento**, **Trazabilidad** e **Histórico de requisitos**. Trazabilidad relaciona requisitos, pruebas y evidencias y conserva los archivos de cobertura y evidencias anteriores. Las 139 tareas anteriores tienen su estado técnico revisado en **Planning, columna G**; las columnas **AH–AL** conservan el estado anterior, la fecha, el resultado, la programación y la evidencia. Las horas, fechas de ejecución y asignaciones antiguas se conservan como histórico; los datos faltantes están señalados.
 
@@ -33,4 +44,14 @@ I05 implementa el formulario exclusivo de hallazgo, búsqueda pública real, map
 
 I06 incorpora reclamaciones con evidencias privadas y conversaciones por reclamación sin amistad, con sondeo de mensajes y descargas autorizadas. No requiere una migración nueva. [Diseño y alcance](docs/Implementacion_I06.md), [pruebas manuales](docs/Pruebas_manuales_I06.md) y [evidencia](tests/evidence/I06-2026-11-09.md). Revisada por Jesús y publicada en `06d577d`.
 
-I07 incorpora decisiones de reclamación, reserva, cancelación, doble confirmación de devolución, incidencias con acuerdo bilateral, avisos e historial. Sustituye los intercambios independientes y retira las valoraciones de la interfaz, conservando sus datos históricos. La identidad pública se limita al nombre de usuario. [Diseño I07](docs/Implementacion_I07.md), [guía manual](docs/Pruebas_manuales_I07.md) y [evidencia](tests/evidence/I07-2026-11-09.md). No requiere nuevas migraciones; pendiente de revisión de Jesús antes del commit.
+I07 incorpora decisiones de reclamación, reserva, cancelación, doble confirmación de devolución, incidencias con acuerdo bilateral, avisos e historial. Sustituye los intercambios independientes y retira las valoraciones de la interfaz, conservando sus datos históricos. La identidad pública se limita al nombre de usuario. [Diseño I07](docs/Implementacion_I07.md), [guía manual](docs/Pruebas_manuales_I07.md) y [evidencia](tests/evidence/I07-2026-11-09.md). Publicada en `7528238`. No requiere nuevas migraciones. Sigue pendiente registrar la aceptación manual detallada de Jesús y completar el seguimiento; las pruebas superadas no cierran automáticamente la iteración.
+
+## Siguiente trabajo
+
+1. Registrar la aceptación y los datos de seguimiento que falten, sin repetir lo ya publicado.
+2. Definir e implementar el muro (I08), con documentación y pruebas de sus permisos.
+3. Concretar criterios medibles y ejecutar la aceptación integrada (I09).
+4. Completar los trabajos residuales R01–R16 según su estado real: VM limpia, otros equipos, correo real y conciliación histórica. Los scripts existentes requieren validación, no se presuponen inexistentes.
+5. Preparar el despliegue cuando se acuerde el destino: HTTPS, almacenamiento, copias/restauración, operación y servicios externos. La dirección automática es opcional; el correo actual es de consola.
+
+La actualización de seguimiento del 29/11 es documental. No constituye aceptación manual, cierre de iteraciones ni autorización de commit/push.

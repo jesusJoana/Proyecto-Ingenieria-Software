@@ -1,5 +1,15 @@
 # Pruebas de ReFind
 
+## Estado actual — conciliación del 29/11/2026
+
+Última ejecución: **28/11/2026**, commit `55cb5ef`, `npm.cmd run verify` terminado con código 0: **510 unitarias/integración (37 archivos) y 21 E2E superadas**. `check:db` correcto; 14 migraciones registradas en orden en cada entorno. [Evidencia completa y límites](evidence/REV-2026-11-28.md).
+
+I05, I06, I07 y UBI están publicadas. I05/I06 conservan la revisión registrada; I07 mantiene pendiente el registro de aceptación manual detallada. I08 e I09 no están cerradas. Las secciones de preparación y las evidencias fechadas que siguen conservan el contexto histórico; sus referencias a trabajo sin commit no describen la versión actual.
+
+Las nuevas suites `unit/private-location.test.js`, `integration/private-location.test.js` y `e2e/private-location.spec.js` verifican coordenadas privadas, custodia independiente, permisos, degradación manual y respuestas tardías. No sustituyen una prueba física de ubicación ni un proveedor real de direcciones.
+
+
+
 ## Objeto y referencias
 
 La referencia del comportamiento que debe verificarse es [la especificación del sistema](../docs/Especificación%20del%20sistema.docx): subsistemas en el apartado 3, requisitos funcionales en el 4 y no funcionales en el 5. [Requisitos.xlsx](../docs/Requisitos.xlsx) recoge el catálogo, la planificación, el seguimiento y la trazabilidad. Las [tarjetas](../docs/Tarjeta.docx) complementan esa información. **Primero se documenta y revisa el comportamiento; después se modifican pruebas y código.** Este documento define las pruebas previstas y su cobertura; su inclusión no acredita que estén implementadas o superadas.
@@ -244,4 +254,4 @@ RF5 exige identidad pública limitada al nombre de usuario. La revisión previa 
 | `unit/notifications`, `integration/activity` | Destinatarios, aislamiento, lectura persistente, paginación, cambios públicos frente a privados y resumen de perfil. |
 | `e2e/delivery`, `e2e/auth` | Tres cuentas, espera/liberación, devolución, acuerdos, retirada, vista móvil, avisos/historial y borrador preservado durante cambios de estado; perfil adaptado al alcance vigente. |
 
-I01-P04–P10 tienen cobertura local superada para el alcance de I07; P01–P03 conservan su regresión. I01-P11 mantiene las verificaciones de otros equipos pendientes; P12 corresponde a I08 y P13 a la aceptación final de I09. La revisión manual de Jesús, su autorización y el commit/push de I07 están pendientes.
+I01-P04–P10 tienen cobertura local superada para el alcance de I07; P01–P03 conservan su regresión. I01-P11 mantiene las verificaciones de otros equipos pendientes; P12 corresponde a I08 y P13 a la aceptación final de I09. I07 está publicada en `7528238`; el registro de aceptación manual detallada y los datos de seguimiento siguen pendientes. Véase la conciliación actual al comienzo de este documento.

@@ -1,5 +1,8 @@
 # Publicación y consulta de hallazgos — I05
 
+**Seguimiento al 29/11/2026:** implementación publicada en `67b7c41`. La [verificación del 28/11](../tests/evidence/REV-2026-11-28.md) registra la regresión actual y sus límites. Las referencias al punto de partida y los planes de este documento describen la preparación de la iteración.
+
+
 Los criterios del formulario, filtros, fechas, fotografías y mapa han sido validados por Jesús y recogidos en el apartado 4.2 de la especificación antes de modificar código. I05 adopta `found_objects`, `found_object_private` y sus versiones. Las publicaciones anteriores de `object_posts` no se convierten ni se muestran en el nuevo recorrido.
 
 La portada ofrece consultar hallazgos a quien ha perdido algo y publicar a quien ha encontrado un objeto. Muestra hallazgos reales. El formulario separa datos públicos y privados, genera el título y no permite publicar pérdidas ni cambiar autoría o estado mediante campos manipulados.

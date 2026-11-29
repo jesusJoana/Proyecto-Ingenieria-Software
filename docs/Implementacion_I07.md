@@ -1,5 +1,8 @@
 # Devolución, estados y actividad personal — I07
 
+**Seguimiento al 29/11/2026:** implementación publicada en `7528238`. La [verificación del 28/11](../tests/evidence/REV-2026-11-28.md) registra la regresión actual y sus límites. Las referencias al punto de partida y los planes de este documento describen la preparación de la iteración.
+
+
 ## Alcance y punto de partida
 
 I07 integra el ciclo de recuperación sobre las reclamaciones de I06: decisión del autor, reserva única, cancelación, doble confirmación, incidencias, retirada, avisos e historial privado. I06 está publicada en `06d577d7ff2669e0be482d93f0a8049f865973be`; la referencia local `origin/main` coincide con HEAD. Jesús ha validado la revisión previa. Los datos de esfuerzo no imputados en el seguimiento permanecen pendientes.

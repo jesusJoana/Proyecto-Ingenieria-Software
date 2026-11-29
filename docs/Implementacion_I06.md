@@ -1,5 +1,8 @@
 # Reclamaciones y conversación privada — I06
 
+**Seguimiento al 29/11/2026:** implementación publicada en `06d577d`. La [verificación del 28/11](../tests/evidence/REV-2026-11-28.md) registra la regresión actual y sus límites. Las referencias al punto de partida y los planes de este documento describen la preparación de la iteración.
+
+
 ## Alcance
 
 I06 parte de I05 publicada en `67b7c41ecb0fbce70fb514f0898a811c09866b57`. Incorpora el formulario para reclamar un hallazgo disponible ajeno, las evidencias opcionales y una conversación privada por reclamación. La identidad procede de la sesión; el autor se obtiene del objeto. No se requiere amistad. El módulo anterior de Amigos conserva su cobertura hasta resolver su destino.

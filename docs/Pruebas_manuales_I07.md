@@ -1,5 +1,8 @@
 # Pruebas manuales de I07
 
+**Seguimiento al 29/11/2026:** I07 publicada en `7528238`; pendiente registrar la aceptación manual detallada. Este guion no es un acta de ejecución caso por caso. Los estados anteriores se conservan como contexto; resultados automáticos actuales en [la evidencia del 28/11](../tests/evidence/REV-2026-11-28.md).
+
+
 ## Preparación
 
 Inicia la aplicación con `npm.cmd run dev` y abre `http://localhost:3000`. Usa tres cuentas en sesiones separadas: A encuentra/publica, B reclama y C presenta otra reclamación del mismo objeto. Puedes usar navegadores distintos o perfiles separados; dos pestañas de incógnito del mismo navegador pueden compartir sesión.
