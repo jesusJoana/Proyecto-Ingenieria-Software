@@ -2,15 +2,14 @@
 const signedIn = typeof userId !== 'undefined' && Boolean(userId);
 const username = typeof accountUsername !== 'undefined' ? accountUsername : null;
 const avatar = typeof accountAvatarFilename !== 'undefined' ? accountAvatarFilename : null;
-const activeSection = typeof current !== 'undefined' ? current : '';
+const selectedSection = typeof current !== 'undefined' ? current : '';
+const activeSection = ['mine', 'claims'].includes(selectedSection) ? 'activity' : selectedSection;
 const navigation = [
   ['home', '/', 'Inicio', 'home'],
   ['list', '/publicaciones', 'Publicaciones', 'search'],
   ['zones', '/objetos-por-zonas', 'Objetos por zonas', 'pin'],
   ['new', '/publicaciones/nueva', 'Publicar', 'plus'],
-  ['mine', '/mis-publicaciones', 'Mis publicaciones', 'list'],
-  ['claims', '/reclamaciones', 'Mis reclamaciones', 'chat'],
-  ['activity', '/actividad', 'Mi historial', 'list'],
+  ['activity', '/actividad', 'Mi actividad', 'list'],
   ['notifications', '/avisos', 'Mis avisos', 'chat'],
   ['forum', '/foro', 'Foro', 'chat'],
   ['friends', '/amigos', 'Amigos y mensajes', 'chat'],

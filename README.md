@@ -55,3 +55,5 @@ I07 incorpora decisiones de reclamación, reserva, cancelación, doble confirmac
 5. Preparar el despliegue cuando se acuerde el destino: HTTPS, almacenamiento, copias/restauración, operación y servicios externos. La dirección automática es opcional; el correo actual es de consola.
 
 La entrega local de FOR del 29/11 incluye documentación, código y pruebas. La regresión superada no constituye aceptación manual, cierre de iteración ni autorización de commit/push.
+
+La navegación personal se organiza en **Mi actividad** (Mis publicaciones y Mis reclamaciones) y **Mis avisos**. Se retira la pantalla general Mi historial, conservando los registros internos. [Decisión y alcance](docs/Navegacion_mi_actividad.md).

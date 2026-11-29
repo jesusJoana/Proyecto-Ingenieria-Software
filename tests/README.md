@@ -259,3 +259,7 @@ RF5 exige identidad pública limitada al nombre de usuario. La revisión previa 
 | `e2e/delivery`, `e2e/auth` | Tres cuentas, espera/liberación, devolución, acuerdos, retirada, vista móvil, avisos/historial y borrador preservado durante cambios de estado; perfil adaptado al alcance vigente. |
 
 I01-P04–P10 tienen cobertura local superada para el alcance de I07; P01–P03 conservan su regresión. I01-P11 mantiene las verificaciones de otros equipos pendientes; P12 tiene cobertura I08/FOR superada el 29/11, pendiente de aceptación manual; P13 corresponde a la aceptación final de I09. I07 está publicada en `7528238`; el registro de aceptación manual detallada y los datos de seguimiento siguen pendientes. Véase la conciliación actual al comienzo de este documento.
+
+## Navegación personal
+
+Cambio del 29/11: Mi actividad agrupa Mis publicaciones y Mis reclamaciones; se retira la pantalla Mi historial. RF18 conserva seguimiento y registros internos, no exige una pantalla general. La ruta /actividad redirige a /mis-publicaciones con sesión. Mis avisos conserva sus acciones. Cobertura: integration/activity.test.js y e2e/activity-navigation.spec.js; los recorridos de devolución comprueban acceso a reclamaciones completadas/canceladas desde su listado.

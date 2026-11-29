@@ -1,0 +1,45 @@
+/* Colecciones y actividad: jerarquía común, independiente de la rejilla Bootstrap. */
+.posts-main .collection-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:30px; }
+.posts-main .collection-heading h1 { font-size:clamp(1.8rem,3vw,2.5rem); letter-spacing:-1px; font-weight:750; margin:8px 0 12px; }
+.posts-main .collection-description { color:#62726e; max-width:580px; line-height:1.7; margin:0; }
+.posts-main .collection-create { display:inline-flex; gap:10px; align-items:center; padding:14px 20px; flex-shrink:0; text-decoration:none; border-radius:12px; }
+.posts-main .workflow-toolbar[aria-label="Mi actividad"] { display:flex; flex-wrap:wrap; gap:6px; padding:6px; background:#f0f4f1; border:1px solid #e1e9e3; border-radius:14px; width:fit-content; margin:24px 0 32px; }
+.posts-main .workflow-toolbar[aria-label="Mi actividad"] a { padding:12px 20px; border:0; border-radius:9px; text-decoration:none; color:#5a6c65; font-weight:650; background:transparent; }
+.posts-main .workflow-toolbar[aria-label="Mi actividad"] a[aria-current="page"] { background:white; color:#225b50; box-shadow:0 2px 7px #1f493313; }
+.collection-label { display:flex; align-items:center; justify-content:space-between; gap:15px; margin-bottom:18px; }
+.collection-label h2 { font-size:1.1rem; margin:0; font-weight:700; }
+.collection-label > span { font-size:.8rem; color:#547063; padding:6px 11px; border-radius:20px; background:#edf4ee; }
+.found-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr)); gap:24px; }
+.found-card { min-width:0; overflow:hidden; border:1px solid #e0e8e2; border-radius:18px; background:#fff; box-shadow:0 4px 18px #173c3207; transition:box-shadow .18s,border-color .18s; }
+.found-card:hover,.found-card:focus-within { border-color:#91b4a3; box-shadow:0 10px 28px #173c3212; }
+.found-card-visual { height:130px; position:relative; display:grid; place-items:center; background:radial-gradient(circle at 50% 120%,#d5e5dc 0,transparent 65%),#eff4ed; border-bottom:1px solid #e2eae3; }
+.found-card-visual > .icon { width:54px; height:54px; color:#6b9382; stroke-width:1.1; }
+.found-state { position:absolute; top:16px; right:16px; padding:6px 11px; border-radius:20px; background:#fff; color:#426055; font-size:.75rem; font-weight:700; }
+.found-state[data-status="returned"] { background:#ddede1; color:#245936; }
+.found-state[data-status="reserved"] { background:#fff0cc; color:#76510a; }
+.found-card-content { padding:22px; }
+.found-category { text-transform:uppercase; font-size:.65rem; font-weight:750; letter-spacing:1.3px; color:#547b68; margin:0 0 9px; }
+.found-card h2 { font-size:1.1rem; line-height:1.5; margin:0 0 16px; overflow-wrap:anywhere; }
+.found-card h2 a { color:#20372e; text-decoration:none; }
+.found-card h2 a:hover { text-decoration:underline; text-underline-offset:4px; }
+.found-location { display:flex; align-items:flex-start; gap:9px; color:#64736c; font-size:.85rem; line-height:1.6; overflow-wrap:anywhere; }
+.found-location .icon { width:17px; height:20px; flex-shrink:0; color:#537e6a; }
+.found-location small { display:block; font-size:inherit; }
+.found-date { font-size:.78rem; color:#79847d; margin:15px 0 20px; }
+.found-card-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-top:16px; border-top:1px solid #edf0eb; font-size:.75rem; color:#6c7b71; overflow-wrap:anywhere; }
+.found-card-footer a { display:grid; place-items:center; flex-shrink:0; width:36px; height:36px; border-radius:50%; color:#285f57; background:#eff5ef; }
+.found-card-footer .icon { width:18px; height:18px; }
+.posts-main > [role="status"],.workflow-main .workflow-empty { padding:36px; text-align:center; border:1px dashed #b8ccbf; background:#f5f8f3; border-radius:18px; color:#64786b; line-height:1.7; }
+.workflow-main .workflow-card { border-left-width:1px; padding:26px 30px!important; box-shadow:0 4px 20px #173c3206; }
+.workflow-main .workflow-card.unread { border-left:4px solid #367d64; }
+.workflow-main .workflow-card-footer { border-top:1px solid #e8eee8; padding-top:18px; }
+.posts-main a:focus-visible { outline:3px solid #43816c; outline-offset:4px; }
+@media(min-width:1100px) { .found-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:600px) {
+ .posts-main .collection-heading { align-items:stretch; flex-direction:column; gap:18px; }
+ .posts-main .collection-create { justify-content:center; }
+ .posts-main .workflow-toolbar[aria-label="Mi actividad"] { width:100%; }
+ .posts-main .workflow-toolbar[aria-label="Mi actividad"] a { padding:11px 9px; flex:1; text-align:center; font-size:.85rem; }
+ .found-grid { grid-template-columns:1fr; gap:18px; }
+ .workflow-main .workflow-card { padding:22px!important; }
+}

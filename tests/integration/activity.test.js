@@ -49,13 +49,13 @@ test("avisos e historial propios no revelan otras reclamaciones ni motivos", asy
   expect(history.some((x) => x.claim_id === a)).toBe(false);
   expect(JSON.stringify(history)).not.toContain("Motivo secreto");
   expect(history.some((x) => x.claim_id === b)).toBe(true);
-  const html = await g.other.agent.get("/actividad").expect(200);
+  const html = await g.other.agent.get("/reclamaciones").expect(200);
   expect(html.text).not.toContain("Motivo secreto");
   expect(html.text).not.toContain(f.other.username);
   const author = await f.author.agent.get("/avisos").expect(200);
   expect(author.text).toContain("Nuevo mensaje privado");
   expect(author.text).not.toContain("Mensaje secreto");
-  const own = await f.other.agent.get("/actividad").expect(200);
+  const own = await f.other.agent.get(`/reclamaciones/${a}`).expect(200);
   expect(own.text).toContain("Motivo secreto solo A");
   for (const user of [f.author, f.other, g.other]) {
     const response = await user.agent.get("/avisos").expect(200);
@@ -124,7 +124,7 @@ test("paginación y parámetros no válidos; perfil refleja actividad real sin v
       .some((x) => second.some((y) => x.notification_id === y.notification_id)),
   ).toBe(false);
   await f.author.agent.get("/avisos?page=0").expect(400);
-  await f.author.agent.get("/actividad?page=x").expect(400);
+  await f.author.agent.get("/avisos?page=x").expect(400);
   const profile = await f.author.agent.get("/perfil").expect(200);
   expect(profile.text).toContain("Hallazgos publicados");
   expect(profile.text).toContain("Devoluciones completadas");
@@ -189,36 +189,82 @@ test("eliminar un aviso exige sesión, CSRF y propietario y conserva el historia
   const path = `/avisos/${notice.notification_id}/eliminar`;
   await request(f.app).post(path).expect(401);
   await f.other.agent.post(path).expect(403);
-  await g.other.agent.post(path).type("form").send({ _csrf: g.other.csrf }).expect(404);
+  await g.other.agent
+    .post(path)
+    .type("form")
+    .send({ _csrf: g.other.csrf })
+    .expect(404);
   const html = await f.other.agent.get("/avisos").expect(200);
   expect(html.text).toContain(path);
-  await f.other.agent.post(path).type("form").send({ _csrf: f.other.csrf }).expect(303);
-  expect((await activity.notifications(f.other.id)).some((n) => n.notification_id === notice.notification_id)).toBe(false);
-  expect((await activity.history(f.other.id)).some((n) => n.id === notice.id)).toBe(true);
+  await f.other.agent
+    .post(path)
+    .type("form")
+    .send({ _csrf: f.other.csrf })
+    .expect(303);
+  expect(
+    (await activity.notifications(f.other.id)).some(
+      (n) => n.notification_id === notice.notification_id,
+    ),
+  ).toBe(false);
+  expect(
+    (await activity.history(f.other.id)).some((n) => n.id === notice.id),
+  ).toBe(true);
   const refreshed = await f.other.agent.get("/avisos").expect(200);
   expect(refreshed.text).not.toContain(path);
-  await f.other.agent.post("/avisos/invalido/eliminar").type("form").send({ _csrf: f.other.csrf }).expect(404);
+  await f.other.agent
+    .post("/avisos/invalido/eliminar")
+    .type("form")
+    .send({ _csrf: f.other.csrf })
+    .expect(404);
 });
 
 test("eliminar leídos conserva los no leídos, los avisos ajenos y los eventos", async () => {
   const { a, b } = await fixture();
   await delivery.act(a, f.author.id, "accept");
-  const own = (await activity.notifications(f.other.id)).find((n) => n.claim_id === a);
-  const other = (await activity.notifications(g.other.id)).find((n) => n.claim_id === b);
+  const own = (await activity.notifications(f.other.id)).find(
+    (n) => n.claim_id === a,
+  );
+  const other = (await activity.notifications(g.other.id)).find(
+    (n) => n.claim_id === b,
+  );
   await activity.read(own.notification_id, f.other.id);
   await activity.read(other.notification_id, g.other.id);
-  await delivery.act(a, f.author.id, "cancel", { reason: "No podemos acordar la entrega" });
+  await delivery.act(a, f.author.id, "cancel", {
+    reason: "No podemos acordar la entrega",
+  });
   const path = "/avisos/eliminar-leidos";
   await request(f.app).post(path).expect(401);
   await f.other.agent.post(path).expect(403);
-  await f.other.agent.post(path).type("form").send({ _csrf: f.other.csrf }).expect(303);
+  await f.other.agent
+    .post(path)
+    .type("form")
+    .send({ _csrf: f.other.csrf })
+    .expect(303);
   const remaining = await activity.notifications(f.other.id);
-  expect(remaining.some((n) => n.notification_id === own.notification_id)).toBe(false);
-  expect(remaining.some((n) => n.claim_id === a && n.action === "cancelled")).toBe(true);
-  expect((await activity.notifications(g.other.id)).some((n) => n.notification_id === other.notification_id)).toBe(true);
-  expect((await activity.history(f.other.id)).some((n) => n.id === own.id)).toBe(true);
-  await f.other.agent.post(path).type("form").send({ _csrf: f.other.csrf }).expect(303);
-  const history = await f.other.agent.get("/actividad").expect(200);
+  expect(remaining.some((n) => n.notification_id === own.notification_id)).toBe(
+    false,
+  );
+  expect(
+    remaining.some((n) => n.claim_id === a && n.action === "cancelled"),
+  ).toBe(true);
+  expect(
+    (await activity.notifications(g.other.id)).some(
+      (n) => n.notification_id === other.notification_id,
+    ),
+  ).toBe(true);
+  expect(
+    (await activity.history(f.other.id)).some((n) => n.id === own.id),
+  ).toBe(true);
+  await f.other.agent
+    .post(path)
+    .type("form")
+    .send({ _csrf: f.other.csrf })
+    .expect(303);
+  await f.other.agent
+    .get("/actividad")
+    .expect(302)
+    .expect("Location", "/mis-publicaciones");
+  const history = await f.other.agent.get("/mis-publicaciones").expect(200);
   expect(history.text).not.toContain("Eliminar aviso");
   expect(history.text).not.toContain("Eliminar todos los leídos");
 });

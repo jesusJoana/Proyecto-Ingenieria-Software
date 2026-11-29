@@ -102,10 +102,15 @@ test("reserva, espera, cancelación, devolución y avisos desde tres cuentas", a
       .getByRole("button", { name: "Confirmar recepción", exact: true })
       .click();
     await expect(op.locator("[data-claim-status]")).toHaveText("Completada");
-    await op.goto("/actividad");
-    await expect(
-      op.getByRole("heading", { name: "Devolución completada", exact: true }),
-    ).toBeVisible();
+    await op.goto("/reclamaciones");
+    const completed = op
+      .locator("article")
+      .filter({ has: op.locator('a[href="/reclamaciones/' + b + '"]') });
+    await expect(completed).toContainText("Completada");
+    await completed
+      .getByRole("link", { name: "Ver reclamación y conversar" })
+      .click();
+    await expect(op.locator("[data-claim-status]")).toHaveText("Completada");
     await page.goto("/perfil");
     await expect(
       page.getByText("Devoluciones completadas", { exact: true }),
@@ -177,13 +182,15 @@ test("incidencia, acuerdo bilateral, anulación y cancelación con vista móvil"
       .getByRole("button", { name: "Cancelar reserva", exact: true })
       .click();
     await expect(page.locator("[data-claim-status]")).toHaveText("Cancelada");
-    await page.goto("/actividad");
-    await expect(
-      page.getByRole("heading", {
-        name: "Confirmación anulada por acuerdo de ambos",
-        exact: true,
-      }),
-    ).toBeVisible();
+    await page.goto("/reclamaciones");
+    const cancelled = page
+      .locator("article")
+      .filter({ has: page.locator('a[href="/reclamaciones/' + a + '"]') });
+    await expect(cancelled).toContainText("Cancelada");
+    await cancelled
+      .getByRole("link", { name: "Ver reclamación y conversar" })
+      .click();
+    await expect(page.locator("[data-claim-status]")).toHaveText("Cancelada");
   } finally {
     await context.close();
   }

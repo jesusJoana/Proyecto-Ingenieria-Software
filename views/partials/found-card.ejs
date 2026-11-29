@@ -1,8 +1,10 @@
-<article class="auth-panel h-100 p-3" data-found-card>
-<img src="/images/post-placeholder.svg" width="64" height="64" alt="">
-<h2 class="h5 mt-2"><a href="/publicaciones/<%= post.id %>"><%= post.title %></a></h2>
-<p><%= categories[post.category] || post.category %> · <%= statuses[post.status] %></p>
-<p><%= post.university %> · <%= post.campus %><br><%= post.general_area %></p>
-<p><%= post.found_from %><% if(post.found_until!==post.found_from){ %> – <%= post.found_until %><% } %></p>
-<p class="mb-0">Publicado por @<%= post.author_username %></p>
+<article class="found-card" data-found-card>
+<div class="found-card-visual"><svg class="icon" aria-hidden="true"><use href="#icon-list"></use></svg><span class="found-state" data-status="<%= post.status %>"><%= statuses[post.status] %></span></div>
+<div class="found-card-content">
+<p class="found-category"><%= categories[post.category] || post.category %></p>
+<h2><a href="/publicaciones/<%= post.id %>"><%= post.title %></a></h2>
+<p class="found-location"><svg class="icon" aria-hidden="true"><use href="#icon-pin"></use></svg><span><%= post.university %> · <%= post.campus %><small><%= post.general_area %></small></span></p>
+<p class="found-date"><%= post.found_from %><% if(post.found_until!==post.found_from){ %> – <%= post.found_until %><% } %></p>
+<div class="found-card-footer"><span>Publicado por @<%= post.author_username %></span><a href="/publicaciones/<%= post.id %>" aria-label="Ver hallazgo: <%= post.title %>"><svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg></a></div>
+</div>
 </article>

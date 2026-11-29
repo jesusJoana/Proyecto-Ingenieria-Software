@@ -10,19 +10,19 @@ export function createActivityRouter(pool) {
     res.set("Cache-Control", "private, no-store");
     next();
   });
+  router.get("/actividad", (req, res) =>
+    res.redirect(302, "/mis-publicaciones"),
+  );
   for (const [path, method, title] of [
-    ["/actividad", "history", "Mi historial"],
     ["/avisos", "notifications", "Mis avisos"],
   ])
     router.get(path, async (req, res) => {
       const page = req.query.page === undefined ? 1 : Number(req.query.page);
       if (!Number.isInteger(page) || page < 1 || page > 999999)
-        return res
-          .status(400)
-          .render("error", {
-            title: "Página no válida",
-            message: "Indica una página válida.",
-          });
+        return res.status(400).render("error", {
+          title: "Página no válida",
+          message: "Indica una página válida.",
+        });
       const rows = await service[method](req.session.userId, page);
       res.render("activity", {
         title,
@@ -39,12 +39,10 @@ export function createActivityRouter(pool) {
       !isValidClaimId(req.params.id) ||
       !(await service.read(req.params.id, req.session.userId))
     )
-      return res
-        .status(404)
-        .render("error", {
-          title: "Aviso no encontrado",
-          message: "No se ha encontrado ese aviso.",
-        });
+      return res.status(404).render("error", {
+        title: "Aviso no encontrado",
+        message: "No se ha encontrado ese aviso.",
+      });
     res.redirect(303, "/avisos");
   });
   router.post("/avisos/eliminar-leidos", verifyCsrf, async (req, res) => {
