@@ -2,6 +2,26 @@
 
 Para Windows 11. Seguir esta guía cuando el responsable haya publicado la configuración común. Cada desarrollador prepara solo su equipo; los archivos del proyecto se reciben por Git.
 
+<!-- indice-inicio -->
+## Índice
+
+- [1. Preparar las herramientas](#1-preparar-las-herramientas)
+- [2. Descargar el proyecto](#2-descargar-el-proyecto)
+- [3. Identificar tus cambios](#3-identificar-tus-cambios)
+- [4. Instalar las dependencias](#4-instalar-las-dependencias)
+- [5. Preparar VS Code](#5-preparar-vs-code)
+- [6. Comprobar el entorno base](#6-comprobar-el-entorno-base)
+- [7. Preparar la base de datos y las pruebas](#7-preparar-la-base-de-datos-y-las-pruebas)
+  - [7.1. Instalar y preparar PostgreSQL](#71-instalar-y-preparar-postgresql)
+  - [7.2. Crear los archivos de conexión](#72-crear-los-archivos-de-conexión)
+  - [7.3. Comprobar la conexión a las bases](#73-comprobar-la-conexión-a-las-bases)
+  - [7.4. Crear las tablas](#74-crear-las-tablas)
+  - [7.5. Preparar y comprobar las herramientas de pruebas](#75-preparar-y-comprobar-las-herramientas-de-pruebas)
+  - [7.6. Comprobar el servidor de ReFind](#76-comprobar-el-servidor-de-refind)
+- [8. Comunicar el resultado](#8-comunicar-el-resultado)
+- [Referencias vigentes](#referencias-vigentes)
+<!-- indice-fin -->
+
 ## 1. Preparar las herramientas
 
 Cada desarrollador debe tener instaladas en su ordenador las herramientas de la tabla, con las versiones indicadas, antes de continuar con el proyecto.
@@ -128,7 +148,7 @@ npm.cmd run db:migrate:test
 npm.cmd run db:migrate:e2e
 ```
 
-Crean las tablas y actualizan el esquema de ReFind en las tres bases. En una instalación nueva, cada comando debe terminar con `3 migraciones aplicadas.`; después de un `git pull`, se aplican solo las pendientes. Si se repite sin cambios, debe indicar `no hay migraciones pendientes.` Si falla, o para comprobar las tablas creadas, seguir el [manual de base de datos, apartado 3.4](Manual_base_datos_ReFind.md#34-crear-las-tablas-con-las-migraciones).
+Crean las tablas y actualizan el esquema de ReFind en las tres bases. En una instalación nueva, cada comando debe terminar con `15 migraciones aplicadas.` (001–015 en la revisión documentada; si el repositorio incorpora nuevas migraciones, el total será el que contenga esa revisión); después de un `git pull`, se aplican solo las pendientes. Si se repite sin cambios, debe indicar `no hay migraciones pendientes.` Si falla, o para comprobar las tablas creadas, seguir el [manual de base de datos, apartado 3.4](Manual_base_datos_ReFind.md#34-crear-las-tablas-con-las-migraciones).
 
 Cuando después de `git pull` lleguen migraciones nuevas, volver a ejecutar estos tres comandos.
 
@@ -181,3 +201,7 @@ git rev-parse HEAD
 No incluir archivos `.env` ni contraseñas.
 
 **Pendiente del responsable:** validar la instalación limpia y resolver el aviso de Argon2; completar la configuración de calidad y sus comandos `lint` y `format:check`. Esta guía no da esos trabajos por terminados.
+
+## Referencias vigentes
+
+Este recorrido usa el manifiesto y lockfile del clon. No ejecutar la preparación inicial de paquetes ni copiar ejemplos para recrear la aplicación. La comprobación `check:tests` valida herramientas; para comprobar el producto usar los comandos del [documento único de pruebas](Pruebas_sistema_ReFind.md#8-ejecución-y-comprobaciones-del-entorno). El despliegue sigue pendiente.

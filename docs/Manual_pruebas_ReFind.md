@@ -14,6 +14,20 @@ Este manual sirve para revisar la configuración común, comprobar las herramien
 | Playwright y su Chromium | Ejecutar la prueba de navegador | Playwright 1.63.0 |
 | Extensión Playwright de VS Code | Ejecutar la prueba desde el editor | 1.1.19 |
 
+<!-- indice-inicio -->
+## Índice
+
+- [1. Revisar la preparación compartida](#1-revisar-la-preparación-compartida)
+- [2. Descargar el navegador de pruebas](#2-descargar-el-navegador-de-pruebas)
+- [3. Comprobar Vitest, Supertest y cobertura](#3-comprobar-vitest-supertest-y-cobertura)
+- [4. Comprobar Playwright y Chromium](#4-comprobar-playwright-y-chromium)
+- [5. Comprobar la ejecución desde VS Code](#5-comprobar-la-ejecución-desde-vs-code)
+- [6. Si una comprobación falla](#6-si-una-comprobación-falla)
+- [7. Compartir la preparación](#7-compartir-la-preparación)
+- [Descarga por IPv4 si aparece `timed out`](#descarga-por-ipv4-si-aparece-timed-out)
+- [Pruebas del producto](#pruebas-del-producto)
+<!-- indice-fin -->
+
 ## 1. Revisar la preparación compartida
 
 Los archivos siguientes ya están preparados en el proyecto. Abrirlos desde el explorador de VS Code para identificar su función; no volver a copiar su código desde el manual.
@@ -164,3 +178,7 @@ npm.cmd run check:tests
 **Resultado esperado:** una prueba HTTP correcta y una prueba de Chromium correcta (`1 passed` en cada ejecución). El navegador se cierra automáticamente. Después continuar con el apartado 5 para comprobar la extensión de VS Code.
 
 **Comprobado el 01/10/2026 en este equipo:** descarga por IPv4 con `--only-shell` y ambas pruebas correctas con Node 24.21.0 y Playwright 1.63.0. Esto no da por comprobada la extensión de VS Code ni sustituye la comprobación en el equipo de cada desarrollador.
+
+## Pruebas del producto
+
+Este manual prepara y comprueba las herramientas mediante dos pruebas mínimas. Las suites unitarias, de componentes, integración, E2E y aceptación se identifican en [Pruebas del sistema](Pruebas_sistema_ReFind.md). `check:tests` no ejecuta esa regresión; `verify` sí ejecuta las suites del producto, con las bases de pruebas preparadas. Ninguno registra automáticamente la aceptación manual.

@@ -1,6 +1,30 @@
 # Manual 2 · Base de datos de ReFind
 
-Versión 1.1 · 1 de octubre de 2026
+Revisión documental · 29 de noviembre de 2026 · Esquema 001–015. Cada instalación debe comprobar su estado aplicado.
+
+<!-- indice-inicio -->
+## Índice
+
+- [1. Alcance y requisitos](#1-alcance-y-requisitos)
+- [2. Instalación y configuración de PostgreSQL](#2-instalación-y-configuración-de-postgresql)
+  - [2.1. Reservar una instalación exclusiva para ReFind](#21-reservar-una-instalación-exclusiva-para-refind)
+  - [2.2. Instalar y comprobar la instancia ReFind](#22-instalar-y-comprobar-la-instancia-refind)
+  - [2.3. Bases y credenciales de desarrollo y pruebas](#23-bases-y-credenciales-de-desarrollo-y-pruebas)
+  - [2.4. Comprobación de aislamiento](#24-comprobación-de-aislamiento)
+  - [2.5. Instalación y configuración de pgAdmin 4](#25-instalación-y-configuración-de-pgadmin-4)
+- [3. Validación independiente de la base de datos](#3-validación-independiente-de-la-base-de-datos)
+  - [3.1. Escritura y lectura por cada rol](#31-escritura-y-lectura-por-cada-rol)
+  - [3.2. Persistencia después de reiniciar el servicio](#32-persistencia-después-de-reiniciar-el-servicio)
+  - [3.3. Comprobar la conexión desde Node](#33-comprobar-la-conexión-desde-node)
+  - [3.4. Crear las tablas con las migraciones](#34-crear-las-tablas-con-las-migraciones)
+  - [3.5. Anotar el resultado de la instalación](#35-anotar-el-resultado-de-la-instalación)
+- [4. Reproducción por otro desarrollador](#4-reproducción-por-otro-desarrollador)
+- [5. Reinicio de datos de desarrollo](#5-reinicio-de-datos-de-desarrollo)
+  - [5.1. Comandos para cada desarrollador](#51-comandos-para-cada-desarrollador)
+  - [5.2. Recuperación ante errores](#52-recuperación-ante-errores)
+  - [5.3. Evidencia por equipo](#53-evidencia-por-equipo)
+- [Estado de validación](#estado-de-validación)
+<!-- indice-fin -->
 
 ## 1. Alcance y requisitos
 
@@ -325,8 +349,10 @@ Las tablas de ReFind no se crean a mano en `psql` ni en pgAdmin. Están definida
 | `011_create-message-attachments.js` | Adjuntos del chat |
 | `012_create-found-object-workflow.js` | Hallazgos públicos y privados, versiones, reclamaciones, mensajes, pruebas, incidencias, historial, avisos y muro |
 | `013_add-public-campus-reference.js` | Referencia pública opcional del campus, pareja de coordenadas y rangos |
+| `014_add-private-positions.js` | Posiciones y precisión privadas del hallazgo y su custodia |
+| `015_create-community-forum.js` | Respuestas, votos, borrado lógico y avisos del foro |
 
-El [modelo de I04](Modelo_datos_I04.md) describe las tablas nuevas y sus restricciones. I05 las utiliza para publicar y consultar hallazgos; las reclamaciones y comunicaciones se completan en I06–I08. Las tablas anteriores se conservan durante esa transición.
+El [diseño vigente](Diseno_sistema_ReFind.md#6-datos-y-persistencia) describe tablas, relaciones y restricciones. Hallazgos, reclamaciones, devolución y foro utilizan ya ese esquema; las tablas históricas se conservan sin reactivar las funciones retiradas.
 
 **Dónde:** terminal Windows PowerShell de VS Code, en la carpeta del proyecto. PostgreSQL debe estar iniciado y el apartado 3.3 correcto.
 
@@ -357,7 +383,7 @@ npm.cmd run db:migrate:e2e
 Cada comando enumera las migraciones aplicadas y termina con el total correspondiente. Con los doce archivos actuales, una base vacía termina así (con `test` y `e2e` en los otros dos):
 
 ```text
-development: 13 migraciones aplicadas.
+development: 15 migraciones aplicadas.
 ```
 
 Si aparece `relation "users" already exists`, existe una discrepancia entre las tablas y el historial de migraciones. No borrar tablas sueltas ni marcar migraciones manualmente. Para datos locales desechables utilizar el procedimiento común de reconstrucción del apartado 5.
@@ -496,3 +522,7 @@ Cada desarrollador ejecutará la comprobación en **sus tres bases** después de
 Esta autorización se limita a los datos locales de desarrollo. El historial funcional de la aplicación seguirá conservándose conforme a la especificación; el reinicio es una herramienta de desarrollo, no una acción del usuario de la aplicación.
 
 La migración `015_create-community-forum.js` añade respuestas, valoraciones, borrado lógico y avisos del foro; conserva las migraciones anteriores.
+
+## Estado de validación
+
+Los ejemplos de instalación vacía corresponden a las 15 migraciones actuales. Tras actualizar un clon se aplican solo las pendientes; no se reconstruye la base para una actualización ordinaria. Registrar por equipo y entorno la salida real, fecha y commit. Las comprobaciones automatizadas e históricas están enlazadas en [Pruebas del sistema](Pruebas_sistema_ReFind.md#9-evidencias-y-límites); no acreditan la instalación de otro desarrollador.

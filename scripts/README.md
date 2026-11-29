@@ -4,7 +4,33 @@ Para reconstruir las bases locales después de cambios del modelo, utilizar `db:
 
 Para crear una **VM Windows nueva e instalar el entorno mediante scripts**, sigue el [Manual de la máquina virtual](../docs/Manual_VM_ReFind.md), desde la creación de la VM hasta la verificación final.
 
-Guía común para todos los integrantes. **Estado: scripts preparados; ejecución y validación pendientes.**
+Guía común para todos los integrantes. **Estado: scripts existentes con evidencias locales; cada desarrollador debe registrar su propia validación. La instalación completa en una VM nueva sigue pendiente.**
+
+<!-- indice-inicio -->
+## Índice
+
+- [Antes de ejecutar](#antes-de-ejecutar)
+- [Orden de ejecución](#orden-de-ejecución)
+- [Archivos locales para el paso 2](#archivos-locales-para-el-paso-2)
+  - [0. Generar tres secretos de sesión](#0-generar-tres-secretos-de-sesión)
+  - [1. Crear `.env.development`](#1-crear-envdevelopment)
+  - [2. Crear `.env.test`](#2-crear-envtest)
+  - [3. Crear `.env.e2e`](#3-crear-enve2e)
+  - [Qué debes cambiar en los ejemplos](#qué-debes-cambiar-en-los-ejemplos)
+  - [Después de guardarlos](#después-de-guardarlos)
+- [Cómo interpretar el resultado](#cómo-interpretar-el-resultado)
+- [Dónde está cada comprobación](#dónde-está-cada-comprobación)
+- [Solo si un comando falla](#solo-si-un-comando-falla)
+- [Arranque y pruebas de la aplicación](#arranque-y-pruebas-de-la-aplicación)
+  - [Antes de elegir un comando](#antes-de-elegir-un-comando)
+  - [Utilizar la aplicación mientras desarrollas](#utilizar-la-aplicación-mientras-desarrollas)
+  - [Ejecutar las pruebas una vez](#ejecutar-las-pruebas-una-vez)
+  - [Repetir las pruebas mientras programas con TDD](#repetir-las-pruebas-mientras-programas-con-tdd)
+  - [Ejecutar las pruebas automáticas de navegador](#ejecutar-las-pruebas-automáticas-de-navegador)
+  - [Comprobar el proyecto antes de hacer push](#comprobar-el-proyecto-antes-de-hacer-push)
+  - [Abrir la aplicación con una base de pruebas para inspeccionarla tú](#abrir-la-aplicación-con-una-base-de-pruebas-para-inspeccionarla-tú)
+  - [Qué se mantiene y qué se cierra](#qué-se-mantiene-y-qué-se-cierra)
+<!-- indice-fin -->
 
 ## Antes de ejecutar
 
@@ -61,7 +87,7 @@ En el explorador de VS Code, seleccionar la carpeta raíz del proyecto, pulsar *
 
 ```dotenv
 APP_ENV=development
-DATABASE_URL=postgresql://refind_dev_user:CONTRASENA_DESARROLLO@127.0.0.1:5432/refind_dev
+DATABASE_URL=postgresql://refind_dev_user:CONTRASENA_DESARROLLO@127.0.0.1:5433/refind_dev
 SESSION_SECRET=SECRETO_DESARROLLO
 PORT=3000
 ```
@@ -74,7 +100,7 @@ Crear otro archivo en la misma carpeta, llamado exactamente `.env.test`. Pegar:
 
 ```dotenv
 APP_ENV=test
-DATABASE_URL=postgresql://refind_test_user:CONTRASENA_PRUEBAS@127.0.0.1:5432/refind_test
+DATABASE_URL=postgresql://refind_test_user:CONTRASENA_PRUEBAS@127.0.0.1:5433/refind_test
 SESSION_SECRET=SECRETO_PRUEBAS
 PORT=3002
 ```
@@ -87,7 +113,7 @@ Crear otro archivo en la misma carpeta, llamado exactamente `.env.e2e`. Pegar:
 
 ```dotenv
 APP_ENV=e2e
-DATABASE_URL=postgresql://refind_e2e_user:CONTRASENA_E2E@127.0.0.1:5432/refind_e2e
+DATABASE_URL=postgresql://refind_e2e_user:CONTRASENA_E2E@127.0.0.1:5433/refind_e2e
 SESSION_SECRET=SECRETO_E2E
 PORT=3001
 ```
@@ -98,7 +124,7 @@ Sustituir `CONTRASENA_E2E` por la contraseña que asignaste en PostgreSQL al usu
 
 - **Contraseñas:** usar las de los tres usuarios de PostgreSQL, no la contraseña de Windows ni la del administrador `postgres`. No dejar los textos `CONTRASENA_...` ni inventar nuevas claves aquí: deben coincidir con las asignadas a cada usuario.
 - **Secretos:** usar los tres generados en el paso 0, uno distinto en cada archivo. No dejar los textos `SECRETO_...` ni inventar uno corto: deben tener 64 caracteres.
-- **Puerto de PostgreSQL:** los ejemplos usan `5432` en `DATABASE_URL`. Si configuraste PostgreSQL en otro puerto (el manual de base de datos usa `5433`), sustituir `5432` por ese número en los tres archivos.
+- **Puerto de PostgreSQL:** los ejemplos usan `5433`, como la instancia dedicada del manual de base de datos. Si tu instalación previa usa otro puerto, conservarlo y reflejarlo en los tres archivos; no cambiar el servicio para adaptar un ejemplo.
 - **`PORT`:** es el puerto del servidor de ReFind, no el de PostgreSQL. Mantener `3000`, `3002` y `3001`: cada entorno usa uno distinto para poder ejecutarse a la vez.
 - **Caracteres especiales:** la contraseña forma parte de una URL. Por ejemplo, `@` se escribe `%40`, `#` como `%23`, `%` como `%25` y `:` como `%3A`. La contraseña ficticia `Ejemplo@123` se escribiría `Ejemplo%40123` en el archivo. Esto solo cambia cómo se escribe en la URL, no la contraseña del usuario en PostgreSQL. Si tu contraseña contiene otros caracteres especiales, necesitas codificarlos también como componente de URL.
 

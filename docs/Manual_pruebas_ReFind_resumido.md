@@ -14,6 +14,18 @@ Este manual sirve para preparar las herramientas locales y ejecutar las comproba
 | Playwright y su Chromium | Ejecutar la prueba de navegador | Playwright 1.63.0 |
 | Extensión Playwright de VS Code | Ejecutar la prueba desde el editor | 1.1.19 |
 
+<!-- indice-inicio -->
+## Índice
+
+- [1. Abrir el proyecto preparado](#1-abrir-el-proyecto-preparado)
+- [2. Descargar el navegador de pruebas](#2-descargar-el-navegador-de-pruebas)
+- [3. Comprobar Vitest, Supertest y cobertura](#3-comprobar-vitest-supertest-y-cobertura)
+- [4. Comprobar Playwright y Chromium](#4-comprobar-playwright-y-chromium)
+- [5. Comprobar la ejecución desde VS Code](#5-comprobar-la-ejecución-desde-vs-code)
+- [6. Si una comprobación falla](#6-si-una-comprobación-falla)
+- [Pruebas del producto](#pruebas-del-producto)
+<!-- indice-fin -->
+
 ## 1. Abrir el proyecto preparado
 
 Completar primero el [manual del entorno para los siguientes desarrolladores](Manual_entorno_ReFind_resumido.md) hasta su comprobación del entorno base.
@@ -110,3 +122,7 @@ npm.cmd run check:tests
 ```
 
 Ejecuta primero la prueba HTTP y después la de navegador. Si falla la primera, no ejecuta la segunda. Este comando no comprueba la extensión de VS Code.
+
+## Pruebas del producto
+
+Este manual prepara y comprueba las herramientas mediante dos pruebas mínimas. Las suites unitarias, de componentes, integración, E2E y aceptación se identifican en [Pruebas del sistema](Pruebas_sistema_ReFind.md). `check:tests` no ejecuta esa regresión; `verify` sí ejecuta las suites del producto, con las bases de pruebas preparadas. Ninguno registra automáticamente la aceptación manual.

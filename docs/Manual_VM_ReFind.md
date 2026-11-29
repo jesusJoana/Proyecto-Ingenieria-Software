@@ -6,6 +6,33 @@ Sigue los apartados en orden. Cada desarrollador prepara su propia VM y sus prop
 
 **Anfitrión** significa tu ordenador actual. **VM** significa el Windows que abrirás dentro de VirtualBox. Los pasos indican dónde ejecutarlos.
 
+<!-- indice-inicio -->
+## Índice
+
+- [1. Preparar VirtualBox y Windows — anfitrión](#1-preparar-virtualbox-y-windows--anfitrión)
+  - [1.1. Elegir Windows para la VM](#11-elegir-windows-para-la-vm)
+- [2. Crear la máquina virtual — anfitrión](#2-crear-la-máquina-virtual--anfitrión)
+- [3. Instalar Windows — dentro de la VM](#3-instalar-windows--dentro-de-la-vm)
+  - [3.1. Arrancar desde la ISO](#31-arrancar-desde-la-iso)
+  - [3.2. Idioma e inicio de la instalación](#32-idioma-e-inicio-de-la-instalación)
+  - [3.3. Seleccionar ubicación para instalar Windows 11](#33-seleccionar-ubicación-para-instalar-windows-11)
+  - [3.4. Confirmar e instalar](#34-confirmar-e-instalar)
+  - [3.5. Configuración inicial de Windows](#35-configuración-inicial-de-windows)
+  - [3.6. Terminar la preparación de Windows](#36-terminar-la-preparación-de-windows)
+- [4. Instalar Git — dentro de la VM](#4-instalar-git--dentro-de-la-vm)
+- [5. Descargar ReFind con git clone — VM, usuario normal](#5-descargar-refind-con-git-clone--vm-usuario-normal)
+- [6. Instalar herramientas y PostgreSQL — VM, administrador](#6-instalar-herramientas-y-postgresql--vm-administrador)
+- [7. Preparar proyecto, bases y pruebas — VM, usuario normal](#7-preparar-proyecto-bases-y-pruebas--vm-usuario-normal)
+- [8. Abrir el proyecto y pgAdmin — VM, usuario normal](#8-abrir-el-proyecto-y-pgadmin--vm-usuario-normal)
+  - [8.1. Abrir VS Code](#81-abrir-vs-code)
+  - [8.2. Comprobar pgAdmin](#82-comprobar-pgadmin)
+- [9. Comprobar un reinicio real — VM, administrador](#9-comprobar-un-reinicio-real--vm-administrador)
+- [10. Verificación final — VM, usuario normal](#10-verificación-final--vm-usuario-normal)
+- [11. Utilizar el entorno después](#11-utilizar-el-entorno-después)
+- [12. Si un paso falla](#12-si-un-paso-falla)
+- [13. Archivos y límites de la comprobación](#13-archivos-y-límites-de-la-comprobación)
+<!-- indice-fin -->
+
 ## 1. Preparar VirtualBox y Windows — anfitrión
 
 1. Comprueba que tu ordenador tiene procesador Intel/AMD de 64 bits, al menos 16 GB de RAM y espacio libre suficiente: reserva 100 GB para la VM y espacio adicional para instantáneas.
