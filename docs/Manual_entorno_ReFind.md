@@ -36,6 +36,7 @@ Revisión documental · 29 de noviembre de 2026
 - [9. Entregar la preparación a los siguientes desarrolladores](#9-entregar-la-preparación-a-los-siguientes-desarrolladores)
 - [Anexo A. Referencia de desarrollo](#anexo-a-referencia-de-desarrollo)
 - [10. Entorno de despliegue: pendiente de definición](#10-entorno-de-despliegue-pendiente-de-definición)
+- [Anexo B. Correo real por SMTP en desarrollo (opcional)](#anexo-b-correo-real-por-smtp-en-desarrollo-opcional)
 <!-- indice-fin -->
 
 ## 1. Alcance y recorrido
@@ -668,3 +669,62 @@ Queda por decidir y documentar:
 - Distribución de versiones, actualización, reversión y comprobación de funcionamiento en el destino.
 
 No se fija todavía una herramienta ni una secuencia de despliegue. Se añadirá un procedimiento propio cuando se decida ese entorno y pueda validarse en un destino representativo, incluyendo el acceso de los usuarios finales desde sus lugares de trabajo.
+
+## Anexo B. Correo real por SMTP en desarrollo (opcional)
+
+Historia [HU-32](Backlog_historias_ReFind.md#hu-32-recibir-el-correo-de-recuperación-real). Sin configurar nada, el correo de recuperación de contraseña se escribe en la terminal del servidor (modo `console`). Este anexo permite que, en **desarrollo**, llegue de verdad al buzón. No cambia el código: solo el `.env.development` de cada desarrollador.
+
+**Cómo funciona.** ReFind no es un servidor de correo, sino un **cliente SMTP**: con nodemailer se conecta a `smtp.gmail.com` por el puerto 587, cifra la conexión con STARTTLS (obligatorio: `requireTLS`), se identifica y entrega el mensaje. Gmail lo hace llegar al destinatario. No se monta un servidor propio: el puerto 25 está bloqueado en redes domésticas, una IP doméstica no tiene reputación y haría falta un dominio con SPF, DKIM y DMARC.
+
+**Cuenta.** El equipo usa una cuenta de Gmail común con verificación en dos pasos y una **contraseña de aplicación** (16 letras, creada en `myaccount.google.com/apppasswords`). Pedir la dirección y la contraseña de aplicación al responsable de la cuenta (Iñigo) por el canal privado del equipo. Outlook y Microsoft 365 no sirven: ya no admiten SMTP con contraseña, solo OAuth2.
+
+**Reglas.**
+
+- La contraseña de aplicación **nunca** va en Git, en `docs/`, en un commit ni en una evidencia. El repositorio es público.
+- Solo en `.env.development`. `.env.test` y `.env.e2e` se quedan en modo `console`: las pruebas no deben depender de Internet, gastar el límite diario de Gmail ni enviar correos a direcciones ficticias.
+- El enlace del correo apunta a `http://localhost:3000`: hay que abrirlo en el mismo ordenador que ejecuta el servidor.
+
+### B.1. Añadir la configuración
+
+En PowerShell, en la carpeta del proyecto (junto a `package.json`), ejecutar **una sola vez**. Pide la contraseña de aplicación por teclado y añade el bloque al final de `.env.development` sin tocar el resto:
+
+```powershell
+$u = Read-Host "Direccion de Gmail del equipo"
+$p = (Read-Host "Contrasena de aplicacion (16 letras)") -replace '\s',''
+Add-Content -Path .env.development -Value @"
+
+# --- Correo real con la cuenta de Gmail del equipo (ver src/mail.js)
+MAIL_MODE=smtp
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=$u
+SMTP_PASS=$p
+MAIL_FROM=ReFind <$u>
+"@
+```
+
+Si se ejecuta dos veces, el bloque queda repetido: en ese caso, o si la contraseña está mal, editar `.env.development` y corregir solo esas líneas. El bloque va sin tildes porque Windows PowerShell 5.1 escribe en la codificación del sistema.
+
+### B.2. Comprobar la conexión sin enviar correo
+
+```powershell
+npm.cmd run check:mail
+```
+
+**Resultado:** `OK: smtp.gmail.com:587 acepta la conexión cifrada y el usuario …`. El comando lee `.env.development` con la misma validación que la aplicación, se conecta, cifra e identifica, pero **no envía ningún correo** y nunca muestra la contraseña. En modo `console` informa de que no hay nada que comprobar. Si falla, indica la causa probable:
+
+| Mensaje | Causa | Solución |
+|---|---|---|
+| Rechazado el usuario o la contraseña (535 o 534) | No es la contraseña de aplicación, o está mal copiada | Corregir `SMTP_PASS`: 16 letras, sin espacios |
+| No se ha podido conectar (`ETIMEDOUT`, `ECONNREFUSED`) | La red bloquea el puerto 587 (algunas wifis) | Probar desde otra red |
+| No se encuentra el servidor | `SMTP_HOST` mal escrito | Corregir `SMTP_HOST` |
+| `Revisar .env.development: …` | Falta una variable o tiene mal formato | Completar el bloque de B.1 |
+
+### B.3. Prueba completa
+
+1. Reiniciar `npm.cmd run dev` (la configuración solo se lee al arrancar).
+2. Con una cuenta de ReFind registrada con un correo propio, abrir `http://localhost:3000/recuperar-contrasena` y pedir el enlace.
+3. Comprobar que el correo de ReFind llega (revisar spam la primera vez) y que en la terminal ya no aparece el bloque «Correo (modo console)».
+4. Abrir el enlace en el mismo ordenador, elegir una contraseña nueva e iniciar sesión con ella. Volver a abrir el enlace: debe indicar que no es válido.
+
+Para volver al modo `console`, borrar el bloque o cambiar `MAIL_MODE=smtp` por `MAIL_MODE=console` y reiniciar el servidor.
