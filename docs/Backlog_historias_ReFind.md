@@ -310,10 +310,11 @@ Característica: HU-32 Envío real del correo de recuperación
 ```
 
 **Tareas técnicas**
-- Configuración: elegir proveedor SMTP y documentar las variables `SMTP_*` y `MAIL_FROM` (ACE-016).
-- Pruebas: prueba de integración con un SMTP de pruebas y comprobación manual con un correo real.
+- Configuración: proveedor Gmail (cuenta del equipo con contraseña de aplicación), `requireTLS` en el puerto 587 y variables documentadas en el [Anexo B del manual de entorno](Manual_entorno_ReFind.md#anexo-b-correo-real-por-smtp-en-desarrollo-opcional) y en `.env.example` (ACE-016).
+- Comprobación: `npm run check:mail` ([check-mail.js](../scripts/check-mail.js)) verifica conexión, cifrado y credenciales sin enviar correo.
+- Pruebas: escenario de fallo con un correo simulado que falla como un servidor SMTP caído, y comprobación manual con un correo real.
 
-**Pruebas:** pendientes. El modo SMTP está implementado en [mail.js](../src/mail.js), pero sin verificar con un servidor real.
+**Pruebas:** pendientes de integrar en `main`. Están en la rama `HU-32-correo-real`: [mail.test.js:128](../tests/unit/mail.test.js#L128) (cifrado en 587 y 465), [check-mail.test.js:26](../tests/unit/check-mail.test.js#L26) (comprobación de la configuración), [password-reset-smtp-failure.test.js:48](../tests/integration/password-reset-smtp-failure.test.js#L48) (escenario «Fallo del servidor de correo»). Envío real verificado a mano: [HU-32-2026-12-07](../tests/evidence/HU-32-2026-12-07.md).
 
 #### F1.3 Perfil
 
