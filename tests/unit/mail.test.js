@@ -114,7 +114,7 @@ describe('Envío del correo de recuperación', () => {
     expect(nodemailer.createTransport).toHaveBeenCalledWith({
       host: 'smtp.example.test',
       port: 587,
-      secure: false,
+      secure: false, requireTLS: true,
       auth: { user: 'refind@example.test', pass: 'clave-ficticia-smtp' },
     });
     const sent = sendMail.mock.calls[0][0];
@@ -122,5 +122,32 @@ describe('Envío del correo de recuperación', () => {
     expect(sent.subject).toMatch(/contraseña/i);
     expect(sent.text).toContain(message.link);
     expect(sent.text).toContain('1 hora');
+  });
+});
+
+describe('Cifrado de la conexión SMTP', () => {
+  /** Para qué sirve: que la contraseña del correo nunca viaje sin cifrar.
+   * Qué comprueba: en el puerto 587 la conexión empieza sin cifrar y exige pasar a TLS
+   * (STARTTLS) antes de autenticarse; si el servidor no lo ofrece, no se envía. */
+  test('en el puerto 587 exige STARTTLS', () => {
+    nodemailer.createTransport.mockReturnValue({ sendMail: vi.fn() });
+    createMailer({ PORT: 3000, ...smtp, SMTP_PORT: 587 });
+    expect(nodemailer.createTransport.mock.calls[0][0]).toMatchObject({
+      port: 587,
+      secure: false,
+      requireTLS: true,
+    });
+  });
+
+  /** Para qué sirve: admitir servidores que cifran desde el primer byte.
+   * Qué comprueba: en el puerto 465 la conexión ya es TLS (secure) y no se pide STARTTLS. */
+  test('en el puerto 465 usa TLS desde el principio', () => {
+    nodemailer.createTransport.mockReturnValue({ sendMail: vi.fn() });
+    createMailer({ PORT: 3000, ...smtp, SMTP_PORT: 465 });
+    expect(nodemailer.createTransport.mock.calls[0][0]).toMatchObject({
+      port: 465,
+      secure: true,
+      requireTLS: false,
+    });
   });
 });
