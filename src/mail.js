@@ -14,18 +14,27 @@
  */
 import nodemailer from 'nodemailer';
 
+/**
+ * Opciones de nodemailer para el servidor SMTP del .env. Las usan la aplicación
+ * (createMailer) y la comprobación npm run check:mail, para que las dos se conecten igual.
+ *   - Puerto 465: TLS desde el primer byte (secure).
+ *   - Cualquier otro (587 por defecto): empieza sin cifrar y EXIGE pasar a TLS con
+ *     STARTTLS antes de autenticarse (requireTLS); si no se puede, no se envía nada.
+ */
+export function smtpOptions(config) {
+  const port = config.SMTP_PORT ?? 587;
+  return {
+    host: config.SMTP_HOST,
+    port,
+    secure: port === 465,
+    requireTLS: port !== 465,
+    auth: config.SMTP_USER ? { user: config.SMTP_USER, pass: config.SMTP_PASS } : undefined,
+  };
+}
+
 export function createMailer(config, { log = console.log } = {}) {
   const appUrl = (config.APP_URL ?? `http://localhost:${config.PORT}`).replace(/\/+$/, '');
-  const transport =
-    config.MAIL_MODE === 'smtp'
-      ? nodemailer.createTransport({
-          host: config.SMTP_HOST,
-          port: config.SMTP_PORT ?? 587,
-          secure: (config.SMTP_PORT ?? 587) === 465,
-          requireTLS: (config.SMTP_PORT ?? 587) !== 465,
-          auth: config.SMTP_USER ? { user: config.SMTP_USER, pass: config.SMTP_PASS } : undefined,
-        })
-      : null;
+  const transport = config.MAIL_MODE === 'smtp' ? nodemailer.createTransport(smtpOptions(config)) : null;
 
   async function send({ to, subject, text }) {
     if (transport) return transport.sendMail({ from: config.MAIL_FROM, to, subject, text });

@@ -4,6 +4,7 @@
  * Devuelve el código de salida (0 bien, 1 mal) y nunca escribe la contraseña.
  */
 import nodemailer from 'nodemailer';
+import { smtpOptions } from '../../src/mail.js';
 
 /** Pista para cada error típico de nodemailer, según su código. */
 function hintFor(error, { SMTP_HOST, SMTP_PORT }) {
@@ -27,15 +28,13 @@ export async function checkMail(
     log('MAIL_MODE no es smtp (modo console): el correo se escribe en la terminal y no hay servidor que comprobar.');
     return 0;
   }
-  const port = config.SMTP_PORT ?? 587;
+  const options = smtpOptions(config);
+  const { port } = options;
   const hide = (text) => (config.SMTP_PASS ? String(text).replaceAll(config.SMTP_PASS, '***') : String(text));
   try {
+    // Las mismas opciones que usa la aplicación, más límites de espera para no quedarse colgado.
     const transport = createTransport({
-      host: config.SMTP_HOST,
-      port,
-      secure: port === 465,
-      requireTLS: port !== 465,
-      auth: config.SMTP_USER ? { user: config.SMTP_USER, pass: config.SMTP_PASS } : undefined,
+      ...options,
       connectionTimeout: 10_000,
       greetingTimeout: 10_000,
       socketTimeout: 10_000,
