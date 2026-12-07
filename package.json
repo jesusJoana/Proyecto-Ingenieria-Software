@@ -12,6 +12,7 @@
     "check:provision": "powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/provision/Bootstrap.Tests.ps1 && powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/provision/EntryPaths.Tests.ps1 && node --test tests/provision/database-plan.test.mjs && powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests/provision/Export.Tests.ps1",
     "check:env": "node scripts/check-environment.js",
     "check:db": "node scripts/check-database.js",
+    "check:mail": "node scripts/check-mail.js",
     "check:tests": "npm run check:tests:http && npm run check:tests:browser",
     "check:tests:http": "vitest run --config vitest.setup.config.js --coverage",
     "check:tests:browser": "playwright test --config playwright.setup.config.js",

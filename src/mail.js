@@ -22,6 +22,7 @@ export function createMailer(config, { log = console.log } = {}) {
           host: config.SMTP_HOST,
           port: config.SMTP_PORT ?? 587,
           secure: (config.SMTP_PORT ?? 587) === 465,
+          requireTLS: (config.SMTP_PORT ?? 587) !== 465,
           auth: config.SMTP_USER ? { user: config.SMTP_USER, pass: config.SMTP_PASS } : undefined,
         })
       : null;
