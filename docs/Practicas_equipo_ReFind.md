@@ -120,4 +120,20 @@ El primer comando cuenta solo autores; el segundo suma también a los copilotos.
 
 ## 6. Autores duplicados en Git y .mailmap
 
-Sección en redacción.
+Varios miembros aparecen en el historial con más de un nombre o correo (por ejemplo, con y sin tilde, con su usuario de GitHub o con el correo `noreply` que usa GitHub al fusionar desde la web). Git los cuenta como autores distintos y eso distorsiona el reparto del apartado 5.
+
+El archivo [.mailmap](../.mailmap) de la raíz asocia cada alias a un nombre y un correo canónicos. Git lo aplica automáticamente en `git log`, `git shortlog` y `git blame`.
+
+- **Solo cambia cómo se muestran los autores.** No modifica ningún commit ni su hash, así que no requiere `rebase`, `amend` ni `push --force`. El historial queda intacto.
+- Solo se unifican alias que son claramente la misma persona. Ante la duda, el alias se deja sin unificar y se consulta al equipo.
+- Cuando aparezca un alias nuevo, se añade una línea con el formato `Nombre canónico <correo canónico> <correo del commit>`, mediante Pull Request como cualquier otro cambio.
+
+Para evitar alias nuevos, cada miembro configura su identidad de forma consistente en todos los equipos donde trabaje, con el nombre y el correo canónicos del `.mailmap`:
+
+```powershell
+git config --global user.name "Nombre Apellidos"
+git config --global user.email "correo@canonico"
+git config user.name; git config user.email
+```
+
+El correo debe estar asociado a su cuenta de GitHub para que los commits y los trailers `Co-authored-by` se le atribuyan. Puede comprobarse cómo se le muestra con `git shortlog -sne`.
