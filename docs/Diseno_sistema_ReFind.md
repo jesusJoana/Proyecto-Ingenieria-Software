@@ -50,6 +50,8 @@ flowchart LR
 
 `src/server.js` selecciona el entorno y arranca el servidor. `src/app.js` compone middleware, recursos estáticos y routers, y ofrece el cierre de recursos utilizado por las pruebas. Las rutas validan entrada y sesión, invocan servicios y generan una vista, redirección o JSON. Los servicios realizan consultas parametrizadas y transacciones; las restricciones SQL protegen también la integridad persistida.
 
+Las [secuencias de los recorridos principales](Diagramas_secuencia_ReFind.md) muestran el orden real de estas llamadas, y las decisiones de arquitectura y alcance se registran en los [ADR](adr/README.md).
+
 | Entorno | Archivo local | Base y rol | Uso |
 | --- | --- | --- | --- |
 | development | `.env.development` | `refind_dev` / `refind_dev_user` | Desarrollo y comprobación manual con datos ficticios |

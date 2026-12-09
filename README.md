@@ -26,6 +26,7 @@ El [índice documental completo](docs/Indice_documental.md) identifica las refer
 - [Especificación del sistema](docs/Especificacion_sistema_ReFind.md): alcance y reglas funcionales/no funcionales.
 - [Requisitos y seguimiento](docs/Requisitos.xlsx): identificadores, referencias cruzadas, planificación y trazabilidad.
 - [Diseño de la aplicación](docs/Diseno_sistema_ReFind.md): arquitectura, entorno, librerías, componentes, interfaces y datos.
+- [Diagramas de secuencia](docs/Diagramas_secuencia_ReFind.md) y [decisiones de arquitectura (ADR)](docs/adr/README.md): flujos principales y decisiones registradas.
 - [Pruebas del sistema](docs/Pruebas_sistema_ReFind.md): unitarias, componentes, integración, E2E y aceptación.
 - [Instalación desde un clon](docs/Manual_entorno_ReFind_resumido.md), [base de datos](docs/Manual_base_datos_ReFind.md) y [herramientas de pruebas](docs/Manual_pruebas_ReFind_resumido.md).
 
