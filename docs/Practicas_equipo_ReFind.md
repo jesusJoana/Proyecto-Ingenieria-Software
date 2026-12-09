@@ -104,7 +104,19 @@ Co-authored-by: Nombre Apellido <nombre.apellido@usp.ceu.es>
 
 ## 5. Reparto de commits
 
-Sección en redacción.
+Objetivos para cada iteración del [backlog](Backlog_historias_ReFind.md#4-plan-de-iteraciones-y-velocidad):
+
+- **Ningún miembro supera aproximadamente el 35 % de los commits de la iteración.** Si alguien se acerca a ese límite, en las siguientes historias actúa como copiloto o revisor y otra persona hace de piloto.
+- **Cada work item lo toca más de una persona:** commits de autores distintos, o commits con el trailer `Co-authored-by` de un copiloto.
+
+Cómo se mide, con el `.mailmap` aplicado (Git lo usa automáticamente):
+
+```powershell
+git shortlog -sn --no-merges <commit-inicio>..<commit-fin>
+git shortlog -sn --no-merges --group=author --group=trailer:co-authored-by <commit-inicio>..<commit-fin>
+```
+
+El primer comando cuenta solo autores; el segundo suma también a los copilotos. Se excluyen las fusiones de Pull Request, que reflejan quién pulsó el botón y no quién escribió el cambio. El resultado se anota al cerrar la iteración junto a la distribución del [registro de parejas](Registro_parejas_ReFind.md#distribución-de-commits-por-autor). Son objetivos de equipo, no una evaluación individual.
 
 ## 6. Autores duplicados en Git y .mailmap
 
