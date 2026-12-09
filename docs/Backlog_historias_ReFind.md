@@ -420,7 +420,7 @@ Característica: HU-07 Publicación de un hallazgo
 - Lógica: validación y alta atómica ([posts/validation.js](../src/posts/validation.js), [posts/service.js](../src/posts/service.js)).
 - Interfaz: formulario de alta ([post-new.ejs](../views/post-new.ejs), [posts/routes.js](../src/posts/routes.js)).
 
-**Pruebas:** [posts.test.js:25](../tests/integration/posts.test.js#L25), [posts.test.js:30](../tests/integration/posts.test.js#L30), [posts.test.js:81](../tests/integration/posts.test.js#L81), E2E [posts.spec.js:17](../tests/e2e/posts.spec.js#L17), [posts.spec.js:130](../tests/e2e/posts.spec.js#L130).
+**Pruebas:** [posts.test.js:25](../tests/integration/posts.test.js#L25), [posts.test.js:30](../tests/integration/posts.test.js#L30), [posts.test.js:81](../tests/integration/posts.test.js#L81), E2E [posts.spec.js:17](../tests/e2e/posts.spec.js#L17), [posts.spec.js:130](../tests/e2e/posts.spec.js#L130). Aceptación con Behave (los cuatro escenarios): [HU-07_publicar_hallazgo.feature](../features/HU-07_publicar_hallazgo.feature).
 
 ##### HU-08 Reservar los datos privados al autor
 
@@ -448,7 +448,7 @@ Característica: HU-08 Datos privados del hallazgo
 - Archivos: almacenamiento privado de fotos ([posts/photos.js](../src/posts/photos.js)).
 - Seguridad: descarga de la foto solo para el autor ([posts/routes.js](../src/posts/routes.js)).
 
-**Pruebas:** [posts.test.js:58](../tests/integration/posts.test.js#L58), [posts.test.js:123](../tests/integration/posts.test.js#L123), [migrations.test.js:91](../tests/integration/migrations.test.js#L91), E2E [posts.spec.js:17](../tests/e2e/posts.spec.js#L17).
+**Pruebas:** [posts.test.js:58](../tests/integration/posts.test.js#L58), [posts.test.js:123](../tests/integration/posts.test.js#L123), [migrations.test.js:91](../tests/integration/migrations.test.js#L91), E2E [posts.spec.js:17](../tests/e2e/posts.spec.js#L17). Aceptación con Behave (los dos escenarios): [HU-08_datos_privados.feature](../features/HU-08_datos_privados.feature).
 
 ##### HU-09 Añadir varias fotos privadas
 
@@ -744,7 +744,7 @@ Característica: HU-16 Reclamación de un hallazgo
 - Archivos: validación de evidencias JPG, PNG, WebP y PDF ([claims/attachments.js](../src/claims/attachments.js)).
 - Interfaz: [claim-new.ejs](../views/claim-new.ejs).
 
-**Pruebas:** [claims.test.js:22](../tests/integration/claims.test.js#L22), [claims.test.js:34](../tests/integration/claims.test.js#L34), [claims.test.js:86](../tests/integration/claims.test.js#L86), [claims.test.js:95](../tests/integration/claims.test.js#L95), E2E [claims.spec.js:20](../tests/e2e/claims.spec.js#L20).
+**Pruebas:** [claims.test.js:22](../tests/integration/claims.test.js#L22), [claims.test.js:34](../tests/integration/claims.test.js#L34), [claims.test.js:86](../tests/integration/claims.test.js#L86), [claims.test.js:95](../tests/integration/claims.test.js#L95), E2E [claims.spec.js:20](../tests/e2e/claims.spec.js#L20). Aceptación con Behave (los cuatro escenarios): [HU-16_reclamar_hallazgo.feature](../features/HU-16_reclamar_hallazgo.feature).
 
 ##### HU-17 Reclamar de nuevo con información adicional
 
@@ -799,7 +799,7 @@ Característica: HU-18 Decisión sobre una reclamación
 - Lógica: reglas de acción por estado y participante ([delivery/rules.js](../src/delivery/rules.js), [delivery/service.js](../src/delivery/service.js)).
 - Interfaz: acciones de la reclamación ([claim-detail.ejs](../views/claim-detail.ejs), [claim-actions.ejs](../views/partials/claim-actions.ejs)).
 
-**Pruebas:** [delivery.test.js:42](../tests/integration/delivery.test.js#L42), [delivery.test.js:53](../tests/integration/delivery.test.js#L53), E2E [delivery.spec.js:198](../tests/e2e/delivery.spec.js#L198).
+**Pruebas:** [delivery.test.js:42](../tests/integration/delivery.test.js#L42), [delivery.test.js:53](../tests/integration/delivery.test.js#L53), E2E [delivery.spec.js:198](../tests/e2e/delivery.spec.js#L198). Aceptación con Behave (los dos escenarios): [HU-18_decidir_reclamacion.feature](../features/HU-18_decidir_reclamacion.feature).
 
 ### E4 Comunicación
 
@@ -1012,7 +1012,7 @@ Característica: HU-25 Reserva y cancelación
 - Lógica: transiciones con bloqueo de filas ([delivery/service.js](../src/delivery/service.js), [delivery/rules.js](../src/delivery/rules.js)).
 - Avisos: eventos para los participantes ([activity/service.js](../src/activity/service.js)).
 
-**Pruebas:** [delivery.test.js:71](../tests/integration/delivery.test.js#L71), [delivery.test.js:87](../tests/integration/delivery.test.js#L87), [activity.test.js:97](../tests/integration/activity.test.js#L97), E2E [delivery.spec.js:36](../tests/e2e/delivery.spec.js#L36).
+**Pruebas:** [delivery.test.js:71](../tests/integration/delivery.test.js#L71), [delivery.test.js:87](../tests/integration/delivery.test.js#L87), [activity.test.js:97](../tests/integration/activity.test.js#L97), E2E [delivery.spec.js:36](../tests/e2e/delivery.spec.js#L36). Aceptación con Behave (los tres escenarios): [HU-25_reservar_y_cancelar.feature](../features/HU-25_reservar_y_cancelar.feature).
 
 #### F5.2 Devolución
 
@@ -1047,7 +1047,7 @@ Característica: HU-26 Confirmación de la devolución
 - Lógica: doble confirmación idempotente ([delivery/service.js](../src/delivery/service.js)).
 - Interfaz: confirmación expresa en la reclamación ([claim-actions.ejs](../views/partials/claim-actions.ejs)).
 
-**Pruebas:** [delivery.test.js:150](../tests/integration/delivery.test.js#L150), [delivery.test.js:251](../tests/integration/delivery.test.js#L251), [migrations.test.js:182](../tests/integration/migrations.test.js#L182), [migrations.test.js:232](../tests/integration/migrations.test.js#L232), E2E [delivery.spec.js:36](../tests/e2e/delivery.spec.js#L36).
+**Pruebas:** [delivery.test.js:150](../tests/integration/delivery.test.js#L150), [delivery.test.js:251](../tests/integration/delivery.test.js#L251), [migrations.test.js:182](../tests/integration/migrations.test.js#L182), [migrations.test.js:232](../tests/integration/migrations.test.js#L232), E2E [delivery.spec.js:36](../tests/e2e/delivery.spec.js#L36). Aceptación con Behave (los tres escenarios): [HU-26_confirmar_devolucion.feature](../features/HU-26_confirmar_devolucion.feature).
 
 ##### HU-27 Registrar una incidencia en la devolución
 
