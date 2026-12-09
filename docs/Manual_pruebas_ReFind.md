@@ -152,8 +152,8 @@ Behave comprueba que cada **historia de usuario** cumple sus criterios de acepta
 | Archivo | Para qué |
 | --- | --- |
 | `features/*.feature` | Las historias y sus escenarios, en español (`# language: es`), un archivo por historia |
-| `features/steps/*.py` | Los pasos: qué hace cada frase contra ReFind |
-| `features/environment.py` | Arranca ReFind en e2e (`node src/server.js e2e`) antes de las pruebas y lo para al terminar; crea una sesión HTTP por persona (con su token CSRF) y guarda la salida del servidor, de donde se lee el enlace de recuperación (correo en modo `console`) |
+| `features/steps/*.py` | Los pasos: qué hace cada frase contra ReFind (`recuperacion.py`, `hallazgos.py`, `reclamaciones.py`, `devolucion.py`) |
+| `features/environment.py` | Arranca un ReFind nuevo en e2e (`node src/server.js e2e`) para cada `.feature` y lo para al terminarla, de modo que el límite de intentos de acceso (30 cada 15 minutos) empieza de cero. Crea una sesión HTTP por persona, que sabe registrarse, iniciar sesión, publicar, retirar, reclamar y aceptar, rechazar, cancelar o confirmar; `a_la_vez()` lanza varias acciones en el mismo instante. Guarda la salida del servidor, de donde se lee el enlace de recuperación (correo en modo `console`) |
 | `behave.ini` | Idioma español y exclusión de los escenarios `@manual` |
 | `requirements.txt` | Dependencias de Python: `behave` y `requests` |
 
@@ -176,11 +176,25 @@ Con el puerto de e2e (3001) libre: sin `npm run start:e2e` ni pruebas E2E en mar
 npm.cmd run test:behave
 ```
 
-**Resultado:** `3 scenarios passed, 0 failed, 2 skipped` (los 3 de HU-04; los 2 de HU-32 son `@manual`). Cada ejecución arranca un ReFind nuevo y crea usuarios con correos únicos, así que se puede repetir sin limpiar la base.
+**Resultado:** `7 features passed, 0 failed, 1 skipped` y `21 scenarios passed, 0 failed, 2 skipped` (los 2 de HU-32 son `@manual`). Cada ejecución crea usuarios con correos únicos, así que se puede repetir sin limpiar la base.
+
+| Historias | Archivo | Escenarios |
+| --- | --- | --- |
+| HU-04 Recuperación de contraseña | `HU-04_recuperar_contrasena.feature` | 3 |
+| HU-07 Publicación de un hallazgo | `HU-07_publicar_hallazgo.feature` | 4 |
+| HU-08 Datos privados del hallazgo | `HU-08_datos_privados.feature` | 2 |
+| HU-16 Reclamación de un hallazgo | `HU-16_reclamar_hallazgo.feature` | 4 |
+| HU-18 Decisión sobre una reclamación | `HU-18_decidir_reclamacion.feature` | 2 |
+| HU-25 Reserva y cancelación | `HU-25_reservar_y_cancelar.feature` | 3 |
+| HU-26 Confirmación de la devolución | `HU-26_confirmar_devolucion.feature` | 3 |
+| HU-32 Envío real del correo (`@manual`) | `HU-32_correo_real.feature` | 2 |
+
+HU-07 a HU-26 forman el recorrido central de ReFind (publicar → reclamar → decidir → reservar → devolver) y llevan además las etiquetas `@recorrido-central` y `@ACE-018`.
 
 | Para | Comando |
 | --- | --- |
 | Una sola historia | `python -m behave --tags=HU-04` |
+| Solo el recorrido central | `python -m behave --tags=recorrido-central` |
 | Ver los escenarios manuales | `python -m behave --tags=manual --dry-run` |
 
 Los escenarios `@manual` necesitan algo que no se puede automatizar desde fuera (un buzón real o un servidor SMTP caído). Su `.feature` indica dónde está la evidencia.
