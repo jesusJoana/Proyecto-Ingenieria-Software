@@ -48,7 +48,13 @@ Cada sesión realizada se anota en el [registro de parejas](Registro_parejas_ReF
 
 ## 2. Propiedad colectiva del código
 
-Sección en redacción.
+El código y la documentación pertenecen al equipo, no a quien los escribió primero.
+
+- Cualquier miembro puede modificar cualquier módulo: `src/`, `features/`, `docs/` y el resto del repositorio.
+- Nadie es «dueño» de un archivo o de un módulo. Haber escrito una parte no da derecho a vetar cambios sobre ella ni obliga a ser quien la mantenga.
+- Todo cambio llega a `main` mediante Pull Request revisada y aprobada por un miembro distinto del autor. En las sesiones de pareja, el revisor tampoco debe ser el copiloto.
+- Refactorizar código ajeno está permitido siempre que las pruebas sigan pasando (`npm.cmd run verify`, según [Pruebas del sistema](Pruebas_sistema_ReFind.md#8-ejecución-y-comprobaciones-del-entorno)). Si una prueba falla, se corrige el cambio, no la prueba, salvo que la prueba contradiga la especificación vigente.
+- Quien detecta un problema en cualquier parte del código puede corregirlo, o abrir el cambio y pedir pareja si entra en los casos del apartado 1.3.
 
 ## 3. Rol del responsable de aceptación
 
