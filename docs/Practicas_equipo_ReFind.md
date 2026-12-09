@@ -58,7 +58,23 @@ El código y la documentación pertenecen al equipo, no a quien los escribió pr
 
 ## 3. Rol del responsable de aceptación
 
-Sección en redacción.
+Jesús Joana Azuara es el responsable de aceptación. Valida si cada historia cumple sus criterios y deja constancia en el [registro de aceptación](Pruebas_sistema_ReFind.md#75-registro-de-aceptación) (resultado, fecha, commit, entorno y persona que valida). Su función es aceptar historias, no autorizar commits.
+
+> **Propuesta pendiente de acuerdo del equipo.** No es una decisión tomada; se aplicará cuando el equipo, incluido el responsable de aceptación, la apruebe.
+
+Exigir la autorización del responsable de aceptación antes de cada commit es un cuello de botella contrario a la propiedad colectiva:
+
+- Una sola persona pasa a decidir sobre todo el código, lo que equivale a convertirla en «dueña» del repositorio.
+- El trabajo de los demás se detiene mientras espera la autorización, y la autorización de commits pequeños no aporta revisión real del contenido.
+- Concentra en una persona el conocimiento y los commits, en contra del reparto del apartado 5.
+
+Se propone sustituirla por tres condiciones verificables en cada cambio:
+
+1. **Pull Request** contra `main`, sin commits directos.
+2. **Revisión de otro miembro** distinto del autor (y del copiloto, si lo hubo), que puede ser cualquiera del equipo.
+3. **Pruebas en verde** en la versión que se fusiona.
+
+La aceptación de la historia completa sigue siendo del responsable de aceptación y se registra en §7.5, de forma independiente a la fusión de cada Pull Request.
 
 ## 4. Convención de commits en pareja
 
