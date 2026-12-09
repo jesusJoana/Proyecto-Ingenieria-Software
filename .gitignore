@@ -156,3 +156,7 @@ test-results/
 # Adjuntos privados de mensajes
 /storage/message-attachments/
 /storage/environments/
+
+# Python (pruebas de aceptación con Behave)
+__pycache__/
+.venv/

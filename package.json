@@ -30,6 +30,7 @@
     "test:integration": "vitest run --config vitest.config.js tests/integration",
     "test:watch": "vitest --config vitest.config.js",
     "test:e2e": "playwright test --config playwright.config.js",
+    "test:behave": "python -m behave",
     "verify": "npm run check:env && npm test && npm run test:e2e"
   },
   "repository": {

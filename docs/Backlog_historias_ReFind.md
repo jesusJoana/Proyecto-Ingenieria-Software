@@ -92,7 +92,7 @@ Ordenado por iteración y, dentro de cada una, por prioridad.
 | HU-23 | Editar y eliminar mis mensajes del foro | E4 / F4.2 | FOR | Media\* | 3 | I08 | Entregada |
 | HU-29 | Seguir mis publicaciones y reclamaciones | E6 / F6.2 | RF18 | Media | 3 | I08 | Entregada |
 | HU-22 | Valorar mensajes del foro | E4 / F4.2 | FOR | Media\* | 2 | I08 | Entregada |
-| HU-32 | Recibir el correo de recuperación real | E1 / F1.2 | RF4 | Media | 3 | I09 | Pendiente |
+| HU-32 | Recibir el correo de recuperación real | E1 / F1.2 | RF4 | Media | 3 | I09 | Entregada |
 | HU-31 | Entender la referencia pública del mapa | E2 / F2.2 | RF21, DOC16 | Baja | 3 | I09 | Pendiente |
 
 ## 4. Plan de iteraciones y velocidad
@@ -108,9 +108,9 @@ La velocidad es la suma de puntos de las historias entregadas en cada iteración
 | I06 | 09/11/2026 | Reclamaciones y chat privado | HU-16, HU-17, HU-19, HU-20 | 15 | `06d577d` |
 | I07 | 09/11–10/11/2026 | Devolución, estados, avisos y ubicación privada | HU-06, HU-10, HU-18, HU-25, HU-26, HU-27, HU-28 | 26 | `7528238`, `55cb5ef` |
 | I08 | 29/11/2026 | Foro, Mi actividad, galería e interfaz | HU-09, HU-21, HU-22, HU-23, HU-29, HU-30 | 19 | `7685728`, `149529a`, `218d3b8` |
-| I09 | Pendiente | Aceptación, correo real y mejoras de mapa | HU-31, HU-32 | 6 | — |
+| I09 | En curso (desde 07/12/2026) | Aceptación, correo real y mejoras de mapa | HU-31, HU-32 | 6 (3 entregados) | `ca8bad4` (HU-32) |
 
-**Total entregado:** 107 puntos en 30 historias. **Pendiente:** 6 puntos en 2 historias. La iteración 0 no tiene historias porque solo preparó el entorno.
+**Total entregado:** 110 puntos en 31 historias. **Pendiente:** 3 puntos en 1 historia (HU-31). La iteración 0 no tiene historias porque solo preparó el entorno.
 
 La velocidad media de las iteraciones I05–I08 es de 21 puntos. I09 compromete 6 puntos, muy por debajo de ella, y deja capacidad para la aceptación final, los pendientes de proceso y las tareas residuales R01–R16 de la hoja Planning.
 
@@ -286,13 +286,13 @@ Característica: HU-04 Recuperación de contraseña
 - Correo: envío por consola o SMTP ([mail.js](../src/mail.js)).
 - Interfaz: [password-forgot.ejs](../views/password-forgot.ejs), [password-reset.ejs](../views/password-reset.ejs).
 
-**Pruebas:** [password-reset.test.js:103](../tests/integration/password-reset.test.js#L103), [password-reset.test.js:171](../tests/integration/password-reset.test.js#L171), [password-reset.test.js:200](../tests/integration/password-reset.test.js#L200), E2E [password-reset.spec.js:59](../tests/e2e/password-reset.spec.js#L59).
+**Pruebas:** [password-reset.test.js:103](../tests/integration/password-reset.test.js#L103), [password-reset.test.js:171](../tests/integration/password-reset.test.js#L171), [password-reset.test.js:200](../tests/integration/password-reset.test.js#L200), E2E [password-reset.spec.js:59](../tests/e2e/password-reset.spec.js#L59). Aceptación con Behave (los tres escenarios): [HU-04_recuperar_contrasena.feature](../features/HU-04_recuperar_contrasena.feature).
 
 ##### HU-32 Recibir el correo de recuperación real
 
 **Como** usuario, **quiero** recibir el enlace de recuperación en mi bandeja de entrada, **para** no depender de que alguien lo copie de la consola del servidor.
 
-RF4 · Prioridad Media · 3 puntos · I09 · Pendiente
+RF4 · Prioridad Media · 3 puntos · I09 · Entregada
 
 ```gherkin
 Característica: HU-32 Envío real del correo de recuperación
@@ -314,7 +314,7 @@ Característica: HU-32 Envío real del correo de recuperación
 - Comprobación: `npm run check:mail` ([check-mail.js](../scripts/check-mail.js)) verifica conexión, cifrado y credenciales sin enviar correo.
 - Pruebas: escenario de fallo con un correo simulado que falla como un servidor SMTP caído, y comprobación manual con un correo real.
 
-**Pruebas:** pendientes de integrar en `main`. Están en la rama `HU-32-correo-real`: [mail.test.js:128](../tests/unit/mail.test.js#L128) (cifrado en 587 y 465), [check-mail.test.js:26](../tests/unit/check-mail.test.js#L26) (comprobación de la configuración), [password-reset-smtp-failure.test.js:48](../tests/integration/password-reset-smtp-failure.test.js#L48) (escenario «Fallo del servidor de correo»). Envío real verificado a mano: [HU-32-2026-12-07](../tests/evidence/HU-32-2026-12-07.md).
+**Pruebas:** integradas en `main` con la pull request #2 (`ca8bad4`): [mail.test.js:128](../tests/unit/mail.test.js#L128) (cifrado en 587 y 465), [check-mail.test.js:26](../tests/unit/check-mail.test.js#L26) (comprobación de la configuración), [password-reset-smtp-failure.test.js:48](../tests/integration/password-reset-smtp-failure.test.js#L48) (escenario «Fallo del servidor de correo»). Envío real verificado a mano: [HU-32-2026-12-07](../tests/evidence/HU-32-2026-12-07.md). Escenarios en Behave como `@manual`: [HU-32_correo_real.feature](../features/HU-32_correo_real.feature).
 
 #### F1.3 Perfil
 

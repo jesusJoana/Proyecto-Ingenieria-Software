@@ -1,0 +1,4 @@
+# Dependencias de Python para las pruebas de aceptación con Behave (features/).
+# Instalar con: python -m pip install -r requirements.txt
+behave==1.3.3
+requests==2.34.2
