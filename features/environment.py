@@ -2,12 +2,17 @@
 Prepara ReFind para las pruebas de aceptación con Behave.
 
 Behave prueba ReFind desde fuera, como un usuario:
-- Antes de empezar arranca ReFind en el entorno e2e (node src/server.js e2e, base
-  refind_e2e) y espera a que responda en /health. Al terminar lo para.
+- Antes de cada historia (.feature) arranca ReFind en el entorno e2e (node
+  src/server.js e2e, base refind_e2e) y espera a que responda en /health; al
+  terminarla lo para. Así el límite de intentos de acceso empieza de cero.
 - Cada persona de un escenario es una sesión HTTP propia (requests.Session): abre
   formularios, toma su token CSRF y los envía, igual que haría un navegador.
 - En e2e el correo está en modo console: ReFind escribe cada correo en su salida.
   Behave guarda esa salida para leer de ahí el enlace de recuperación.
+- Cada Persona sabe hacer lo que hace un usuario: registrarse, iniciar sesión,
+  publicar y retirar hallazgos, reclamarlos y actuar sobre una reclamación
+  (aceptar, rechazar, cancelar, confirmar). a_la_vez() lanza varias acciones en
+  el mismo instante para los escenarios de concurrencia.
 
 Del archivo .env.e2e solo se lee PORT; nunca se leen ni muestran secretos.
 """
@@ -16,6 +21,7 @@ import subprocess
 import threading
 import time
 import uuid
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -24,6 +30,9 @@ import requests
 ROOT = Path(__file__).resolve().parent.parent
 CSRF = re.compile(r'name="_csrf" value="([^"]+)"')
 LINK = re.compile(r"https?://\S+/restablecer-contrasena/[0-9a-f]{64}")
+ESTADO = re.compile(r'data-status="([a-z_]+)"')
+CICLO = re.compile(r'name="cycle" value="([^"]*)"')
+ID_FINAL = re.compile(r"/(?:publicaciones|reclamaciones)/(\d+)$")
 
 
 def leer_puerto():
@@ -108,12 +117,17 @@ class Persona:
     def abrir(self, ruta):
         return self.http.get(self.base + ruta)
 
-    def enviar(self, ruta, datos, formulario=None):
-        """Abre el formulario (por defecto, la misma ruta), toma su CSRF y lo envía."""
-        pagina = self.abrir(formulario or ruta)
+    def token(self, formulario):
+        """Abre un formulario y devuelve su token CSRF."""
+        pagina = self.abrir(formulario)
         token = CSRF.search(pagina.text)
-        assert token, f"No hay formulario con CSRF en {formulario or ruta}"
-        return self.http.post(self.base + ruta, data={**datos, "_csrf": token.group(1)})
+        assert token, f"No hay formulario con CSRF en {formulario} ({pagina.status_code})"
+        return token.group(1)
+
+    def enviar(self, ruta, datos, formulario=None, archivos=None, token=None):
+        """Envía un formulario con su CSRF (lo toma de `formulario`, por defecto la misma ruta)."""
+        token = token or self.token(formulario or ruta)
+        return self.http.post(self.base + ruta, data={**datos, "_csrf": token}, files=archivos)
 
     def registrarse(self):
         respuesta = self.enviar(
@@ -144,14 +158,126 @@ class Persona:
         return respuesta.status_code == 303 and respuesta.headers.get("Location") == "/"
 
 
-def before_all(context):
+    # --- Sesión -----------------------------------------------------------------
+
+    def entrar(self):
+        """Inicia sesión en su propia sesión (la persona ya está registrada)."""
+        respuesta = self.http.post(
+            self.base + "/iniciar-sesion",
+            data={"email": self.email, "password": self.password, "_csrf": self.token("/iniciar-sesion")},
+            allow_redirects=False,
+        )
+        assert respuesta.status_code == 303, f"{self.nombre} no ha podido iniciar sesión"
+        return self
+
+    def otra_sesion(self):
+        """La misma persona en otra pestaña o dispositivo: otra sesión, ya iniciada."""
+        copia = Persona(self.base, self.nombre)
+        copia.username, copia.email, copia.password = self.username, self.email, self.password
+        return copia.entrar()
+
+    # --- Hallazgos ---------------------------------------------------------------
+
+    def datos_hallazgo(self, **cambios):
+        """Un hallazgo válido. El tipo lleva una marca única para encontrarlo en la búsqueda."""
+        return {
+            "category": "accessories",
+            "object_type": f"Cartera {uuid.uuid4().hex[:8]}",
+            "university": "Universidad CEU San Pablo",
+            "campus": "Moncloa",
+            "general_area": "Biblioteca",
+            "found_from": (date.today() - timedelta(days=1)).isoformat(),
+            "distinguishing_details": f"Cartera negra con el DNI de su dueña {uuid.uuid4().hex[:8]}",
+            "exact_location": f"Mesa {uuid.uuid4().hex[:6]} de la segunda planta",
+            **cambios,
+        }
+
+    def publicar(self, datos, fotos=()):
+        archivos = [("photo", (f"foto{i}.png", foto, "image/png")) for i, foto in enumerate(fotos)]
+        return self.enviar("/publicaciones", datos, formulario="/publicaciones/nueva", archivos=archivos or None)
+
+    def publicar_hallazgo(self, fotos=(), **cambios):
+        """Publica un hallazgo válido y devuelve su número y los datos enviados."""
+        datos = self.datos_hallazgo(**cambios)
+        respuesta = self.publicar(datos, fotos)
+        encontrado = ID_FINAL.search(respuesta.url)
+        assert encontrado, f"No se ha publicado el hallazgo ({respuesta.status_code})"
+        return encontrado.group(1), datos
+
+    def estado_hallazgo(self, hallazgo):
+        return ESTADO.search(self.abrir(f"/publicaciones/{hallazgo}").text).group(1)
+
+    def retirar(self, hallazgo, motivo="Ya se lo he devuelto en persona"):
+        ruta = f"/publicaciones/{hallazgo}/retirar"
+        return self.enviar(ruta, {"reason": motivo, "confirm": "1"})
+
+    # --- Reclamaciones -----------------------------------------------------------
+
+    def datos_reclamacion(self):
+        return {
+            "description": "Es mi cartera negra de piel, la perdí estudiando",
+            "distinguishing_details": "Lleva mi DNI y una foto de mi perro",
+            "lost_location": "Biblioteca de Moncloa",
+            "date_unknown": "1",
+        }
+
+    def reclamar(self, hallazgo, token=None):
+        ruta = f"/publicaciones/{hallazgo}/reclamar"
+        return self.enviar(ruta, self.datos_reclamacion(), token=token)
+
+    def reclamar_hallazgo(self, hallazgo):
+        """Reclama un hallazgo y devuelve el número de la reclamación."""
+        respuesta = self.reclamar(hallazgo)
+        encontrado = ID_FINAL.search(respuesta.url)
+        assert encontrado, f"{self.nombre} no ha podido reclamar ({respuesta.status_code})"
+        return encontrado.group(1)
+
+    def estado_reclamacion(self, reclamacion):
+        return ESTADO.search(self.abrir(f"/reclamaciones/{reclamacion}").text).group(1)
+
+    def preparar_accion(self, reclamacion, accion, motivo=""):
+        """Abre la reclamación y prepara el envío de una acción (aceptar, rechazar, cancelar, confirmar)."""
+        pagina = self.abrir(f"/reclamaciones/{reclamacion}").text
+        datos = {"_csrf": CSRF.search(pagina).group(1)}
+        if motivo:
+            datos["reason"] = motivo
+        if accion == "confirm":
+            datos.update({"confirm": "1", "cycle": CICLO.search(pagina).group(1)})
+        ruta = f"{self.base}/reclamaciones/{reclamacion}/acciones/{accion}"
+        return lambda: self.http.post(ruta, data=datos)
+
+    def actuar(self, reclamacion, accion, motivo=""):
+        return self.preparar_accion(reclamacion, accion, motivo)()
+
+
+def a_la_vez(*envios):
+    """Lanza varios envíos ya preparados en el mismo instante (hilos que salen juntos)."""
+    salida = threading.Barrier(len(envios))
+    resultados = [None] * len(envios)
+
+    def lanzar(i, envio):
+        salida.wait()
+        resultados[i] = envio()
+
+    hilos = [threading.Thread(target=lanzar, args=(i, e)) for i, e in enumerate(envios)]
+    for hilo in hilos:
+        hilo.start()
+    for hilo in hilos:
+        hilo.join()
+    return resultados
+
+
+def before_feature(context, feature):
+    # Un ReFind nuevo para cada historia: así el límite de intentos de acceso
+    # (30 cada 15 minutos) empieza de cero y una historia no afecta a la siguiente.
     context.servidor = Servidor(leer_puerto())
     context.servidor.arrancar()
 
 
-def after_all(context):
-    if hasattr(context, "servidor"):
+def after_feature(context, feature):
+    if getattr(context, "servidor", None):
         context.servidor.parar()
+        context.servidor = None
 
 
 def before_scenario(context, scenario):
@@ -160,3 +286,9 @@ def before_scenario(context, scenario):
     context.persona = lambda nombre: context.personas.setdefault(
         nombre, Persona(context.servidor.base, nombre)
     )
+    context.usuario = lambda nombre: (
+        context.personas[nombre]
+        if nombre in context.personas
+        else context.persona(nombre).registrarse().entrar()
+    )
+    context.a_la_vez = a_la_vez
