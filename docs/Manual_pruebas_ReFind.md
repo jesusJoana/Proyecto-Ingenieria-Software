@@ -24,6 +24,7 @@ Este manual sirve para revisar la configuración común, comprobar las herramien
 - [5. Comprobar la ejecución desde VS Code](#5-comprobar-la-ejecución-desde-vs-code)
 - [6. Si una comprobación falla](#6-si-una-comprobación-falla)
 - [7. Compartir la preparación](#7-compartir-la-preparación)
+- [8. Pruebas de aceptación con Behave](#8-pruebas-de-aceptación-con-behave)
 - [Descarga por IPv4 si aparece `timed out`](#descarga-por-ipv4-si-aparece-timed-out)
 - [Pruebas del producto](#pruebas-del-producto)
 <!-- indice-fin -->
@@ -142,6 +143,65 @@ No incluir `node_modules`, navegadores descargados, `coverage`, `playwright-repo
 
 Los siguientes desarrolladores seguirán el [manual de incorporación del entorno de pruebas](Manual_pruebas_ReFind_resumido.md).
 
+## 8. Pruebas de aceptación con Behave
+
+Behave comprueba que cada **historia de usuario** cumple sus criterios de aceptación. Los escenarios *Dado / Cuando / Entonces* se copian sin cambios del [backlog](Backlog_historias_ReFind.md) a archivos `.feature`, y cada uno lleva etiquetas que lo ligan a su work item: historia, requisito y caso de aceptación (por ejemplo, `@HU-04 @RF4 @ACE-002`). Automatiza los criterios de las historias; no sustituye el registro de aceptación de [Pruebas del sistema §7.5](Pruebas_sistema_ReFind.md#75-registro-de-aceptación).
+
+**Archivos.**
+
+| Archivo | Para qué |
+| --- | --- |
+| `features/*.feature` | Las historias y sus escenarios, en español (`# language: es`), un archivo por historia |
+| `features/steps/*.py` | Los pasos: qué hace cada frase contra ReFind |
+| `features/environment.py` | Arranca ReFind en e2e (`node src/server.js e2e`) antes de las pruebas y lo para al terminar; crea una sesión HTTP por persona (con su token CSRF) y guarda la salida del servidor, de donde se lee el enlace de recuperación (correo en modo `console`) |
+| `behave.ini` | Idioma español y exclusión de los escenarios `@manual` |
+| `requirements.txt` | Dependencias de Python: `behave` y `requests` |
+
+### 8.1. Preparar
+
+1. Python 3.10 o superior: `python --version`. Si no está, instalarlo desde python.org marcando «Add python.exe to PATH».
+2. En la carpeta del proyecto:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+3. El entorno e2e preparado, igual que para Playwright: `.env.e2e` y las migraciones aplicadas en `refind_e2e` (`npm.cmd run db:migrate:e2e`).
+
+### 8.2. Ejecutar
+
+Con el puerto de e2e (3001) libre: sin `npm run start:e2e` ni pruebas E2E en marcha.
+
+```powershell
+npm.cmd run test:behave
+```
+
+**Resultado:** `3 scenarios passed, 0 failed, 2 skipped` (los 3 de HU-04; los 2 de HU-32 son `@manual`). Cada ejecución arranca un ReFind nuevo y crea usuarios con correos únicos, así que se puede repetir sin limpiar la base.
+
+| Para | Comando |
+| --- | --- |
+| Una sola historia | `python -m behave --tags=HU-04` |
+| Ver los escenarios manuales | `python -m behave --tags=manual --dry-run` |
+
+Los escenarios `@manual` necesitan algo que no se puede automatizar desde fuera (un buzón real o un servidor SMTP caído). Su `.feature` indica dónde está la evidencia.
+
+### 8.3. Añadir una historia
+
+1. Copiar sus escenarios del backlog a `features/HU-xx_nombre.feature`, sin cambiar el texto, con sus etiquetas.
+2. Ejecutar Behave: los pasos nuevos salen como *undefined* (rojo) y Behave sugiere su código. Commit `test:` en rojo.
+3. Escribir los pasos en `features/steps/` reutilizando las personas de `environment.py`. Ejecutar hasta que pasen (verde). Commit `test:` en verde.
+4. Añadir el `.feature` a la línea «Pruebas» de la historia en el backlog.
+
+### 8.4. Si falla
+
+| Mensaje | Causa | Solución |
+| --- | --- | --- |
+| `No module named behave` | Dependencias sin instalar | `python -m pip install -r requirements.txt` |
+| `Ya hay un servidor escuchando en http://127.0.0.1:3001` | ReFind e2e o Playwright en marcha | Pararlos y repetir |
+| `ReFind no responde en /health` | Base `refind_e2e` sin arrancar o sin migrar | Comprobar PostgreSQL y `npm.cmd run db:migrate:e2e` |
+| `No ha llegado ningún correo de recuperación` | `.env.e2e` con `MAIL_MODE=smtp` | Dejar e2e en modo `console` |
+| `python` abre la Microsoft Store | Python sin instalar o fuera del PATH | Instalar desde python.org con «Add python.exe to PATH» |
+
 ## Descarga por IPv4 si aparece `timed out`
 
 **Dónde:** la misma terminal PowerShell, como usuario normal, en la raíz del proyecto.
@@ -181,4 +241,4 @@ npm.cmd run check:tests
 
 ## Pruebas del producto
 
-Este manual prepara y comprueba las herramientas mediante dos pruebas mínimas. Las suites unitarias, de componentes, integración, E2E y aceptación se identifican en [Pruebas del sistema](Pruebas_sistema_ReFind.md). `check:tests` no ejecuta esa regresión; `verify` sí ejecuta las suites del producto, con las bases de pruebas preparadas. Ninguno registra automáticamente la aceptación manual.
+Este manual prepara y comprueba las herramientas mediante dos pruebas mínimas. Las suites unitarias, de componentes, integración, E2E y aceptación se identifican en [Pruebas del sistema](Pruebas_sistema_ReFind.md). Las pruebas de aceptación automatizadas con Behave se ejecutan aparte, con `npm.cmd run test:behave` (apartado 8). `check:tests` no ejecuta esa regresión; `verify` sí ejecuta las suites del producto, con las bases de pruebas preparadas. Ninguno registra automáticamente la aceptación manual.
