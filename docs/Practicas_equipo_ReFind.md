@@ -15,7 +15,36 @@ Proceso de trabajo del equipo para la práctica XP «Programación en parejas y 
 
 ## 1. Programación en parejas
 
-Sección en redacción.
+Dos miembros del equipo trabajan juntos sobre el mismo work item, en el mismo equipo o compartiendo pantalla. La pareja la forman siempre personas del equipo; las herramientas de asistencia no cuentan como copiloto.
+
+### 1.1. Roles
+
+| Rol | Responsabilidad |
+| --- | --- |
+| Piloto | Maneja el teclado y escribe la prueba o el código del paso en curso. Explica en voz alta lo que hace. |
+| Copiloto | Revisa cada línea mientras se escribe, vigila el diseño, los casos límite y los criterios Dado/Cuando/Entonces de la historia, propone el siguiente paso y anota las decisiones para el [registro de parejas](Registro_parejas_ReFind.md). |
+
+### 1.2. Rotación
+
+- **Piloto:** se intercambia aproximadamente cada 25 minutos. Un buen momento para hacerlo es al pasar de rojo a verde.
+- **Pareja:** se cambia en cada work item (HU del [backlog](Backlog_historias_ReFind.md)). Nadie repite pareja en dos historias seguidas si hay otra combinación disponible, para que el conocimiento de cada módulo circule por todo el equipo.
+
+### 1.3. Cuándo es obligatoria
+
+| Caso | Motivo |
+| --- | --- |
+| Historias de 5 puntos o más | Según la escala del backlog, 5 puntos corresponde a un flujo completo con permisos o concurrencia; 8 puntos obliga además a dividir la historia. |
+| Cambios de seguridad o permisos | Autenticación, sesiones, comprobaciones de autorización en servidor y acceso a adjuntos o datos privados. |
+| Concurrencia | Reservas, reclamaciones simultáneas, cambios de estado y cualquier operación que pueda ejecutarse a la vez desde varias cuentas. |
+| Migraciones de base de datos | Afectan a los datos de todas las instalaciones y son difíciles de revertir. |
+
+### 1.4. Cuándo es opcional
+
+Correcciones de 1 o 2 puntos, cambios de estilo o texto, documentación y ajustes de herramientas que no alteran el comportamiento. Aun sin pareja, el cambio llega a `main` mediante Pull Request revisada por otro miembro (apartado 2).
+
+### 1.5. Registro
+
+Cada sesión realizada se anota en el [registro de parejas](Registro_parejas_ReFind.md) con su fecha, historia, piloto, copiloto, duración, commits y lo aprendido o decidido. Los commits de la sesión llevan el trailer descrito en el apartado 4.
 
 ## 2. Propiedad colectiva del código
 
