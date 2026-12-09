@@ -8,6 +8,7 @@ Registro de las sesiones de programación en parejas definidas en [Prácticas de
 - [Cómo se rellena](#cómo-se-rellena)
 - [Sesiones con evidencia en Git](#sesiones-con-evidencia-en-git)
 - [Pendiente de registrar por el equipo](#pendiente-de-registrar-por-el-equipo)
+- [Distribución de commits por autor](#distribución-de-commits-por-autor)
 <!-- indice-fin -->
 
 ## Cómo se rellena
@@ -37,3 +38,24 @@ Sesiones reales cuya evidencia no está en Git (por ejemplo, actas, capturas de 
 | --- | --- | --- | --- | --- | --- | --- |
 
 Sin entradas. Las aporta el equipo si existen.
+
+## Distribución de commits por autor
+
+Calculada el 09/12/2026 sobre `main` en el commit de referencia `bb08bb9` (fusión de la PR #4), con el [.mailmap](../.mailmap) aplicado. Es el punto de partida, anterior a este proceso; no incluye los commits de la rama que añade estos documentos.
+
+```powershell
+git shortlog -sn --no-merges bb08bb9
+git shortlog -sn bb08bb9
+```
+
+| Miembro | Commits sin fusiones | % | Commits con fusiones | % |
+| --- | ---: | ---: | ---: | ---: |
+| Jesús Joana Azuara | 30 | 50,0 % | 33 | 51,6 % |
+| Íñigo González Gámez | 17 | 28,3 % | 17 | 26,6 % |
+| Gonzalo Escárate Ramírez-Cárdenas | 7 | 11,7 % | 8 | 12,5 % |
+| Jorge Sanchez Valtueña | 4 | 6,7 % | 4 | 6,3 % |
+| Álvaro Mateo Carrero | 2 | 3,3 % | 2 | 3,1 % |
+| Alejandro López Diez | 0 | 0,0 % | 0 | 0,0 % |
+| **Total** | **60** | | **64** | |
+
+Las cuatro fusiones son de Pull Request hechas desde GitHub. Ningún commit incluye a un copiloto del equipo, por lo que el recuento con `--group=trailer:co-authored-by` no cambia el reparto. Respecto al objetivo de [~35 % por miembro](Practicas_equipo_ReFind.md#5-reparto-de-commits), la concentración actual en una persona es el 50 %. La distribución se recalcula al cerrar cada iteración, añadiendo una tabla con su fecha y commit de referencia.
