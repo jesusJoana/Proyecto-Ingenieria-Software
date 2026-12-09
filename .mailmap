@@ -1,0 +1,16 @@
+# Unifica cómo se muestran los autores en git log/shortlog sin reescribir el historial.
+# Formato: Nombre canónico <correo canónico> [Nombre en el commit] <correo en el commit>
+# Véase docs/Practicas_equipo_ReFind.md, apartado 6.
+
+Álvaro Mateo Carrero <alvaromatcarre@gmail.com>
+
+Gonzalo Escárate Ramírez-Cárdenas <gonzalo.escarateramirezcardena@usp.ceu.es>
+Gonzalo Escárate Ramírez-Cárdenas <gonzalo.escarateramirezcardena@usp.ceu.es> <gonerc06@gmail.com>
+
+Íñigo González Gámez <inigo.gonzalezgamez@usp.ceu.es>
+Íñigo González Gámez <inigo.gonzalezgamez@usp.ceu.es> <116061991+inigogonzalezg@users.noreply.github.com>
+
+Jesús Joana Azuara <jesusjoanaazuara@gmail.com>
+Jesús Joana Azuara <jesusjoanaazuara@gmail.com> <159702057+jesusJoana@users.noreply.github.com>
+
+Jorge Sanchez Valtueña <jorge.sanchezvaltuena@usp.ceu.es>
