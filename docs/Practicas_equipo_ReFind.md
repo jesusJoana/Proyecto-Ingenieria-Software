@@ -78,7 +78,29 @@ La aceptación de la historia completa sigue siendo del responsable de aceptaci�
 
 ## 4. Convención de commits en pareja
 
-Sección en redacción.
+El piloto hace el commit con su identidad de Git y añade al copiloto con el trailer exacto:
+
+```text
+Co-authored-by: Nombre <email>
+```
+
+- Va al final del mensaje, separado del cuerpo por una línea en blanco.
+- Una línea por copiloto. Si se rotó de piloto durante la sesión, quien no hace el commit figura como copiloto.
+- `Co-authored-by` se escribe así, seguido de dos puntos y un espacio. El correo debe ser el canónico del [.mailmap](../.mailmap) o el que la persona tenga asociado en GitHub, para que el commit se le atribuya.
+- Solo se añaden miembros del equipo que hayan participado en la sesión. No se añaden herramientas de IA ni personas que no estuvieron presentes.
+
+Ejemplo (nombres y correos ilustrativos):
+
+```text
+feat: comprobar en servidor quién puede aceptar una reserva
+
+Solo el autor del hallazgo acepta la reserva; el resto recibe 403
+antes de modificar datos.
+
+Co-authored-by: Nombre Apellido <nombre.apellido@usp.ceu.es>
+```
+
+**Commits rojo → verde.** Se aplica el mismo criterio: si la pareja escribe la prueba que falla (`test: … (rojo)`) y después el código que la hace pasar (`feat: … (verde)`), los dos commits llevan el trailer del copiloto, aunque el piloto haya cambiado entre ambos. Los hashes de los dos se anotan en el registro de parejas.
 
 ## 5. Reparto de commits
 
