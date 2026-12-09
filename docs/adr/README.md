@@ -29,3 +29,6 @@ Un ADR (*Architecture Decision Record*) es un documento breve que registra una d
 | ADR | Título | Estado | Fuente principal |
 | --- | --- | --- | --- |
 | [0000](0000-plantilla.md) | Plantilla | — | — |
+| [0001](0001-paginas-servidor-node-express-ejs.md) | Aplicación con páginas generadas en servidor (Node, Express y EJS) | Aceptado | [Diseño §2](../Diseno_sistema_ReFind.md#2-arquitectura-y-entorno) |
+| [0002](0002-postgresql-datos-sesiones-restricciones.md) | PostgreSQL para datos y sesiones, con restricciones SQL y consultas parametrizadas | Aceptado | [Diseño §2 y §6.2](../Diseno_sistema_ReFind.md#62-integridad-y-concurrencia) |
+| [0003](0003-tres-entornos-configuracion-estricta.md) | Tres entornos separados con configuración estricta | Aceptado | [Diseño §2](../Diseno_sistema_ReFind.md#2-arquitectura-y-entorno) |
