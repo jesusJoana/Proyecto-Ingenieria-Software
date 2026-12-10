@@ -281,3 +281,52 @@ test("primera confirmación y cancelación simultáneas dejan un único resultad
     expect((await state(b)).status).toBe("waiting");
   }
 });
+test("aceptar otra reclamación no reactiva una ya rechazada", async () => {
+  const { a, b } = await fixture();
+  await service.act(a, f.author.id, "reject", {
+    reason: "No coincide la marca",
+  });
+  await service.act(b, f.author.id, "accept");
+  expect((await state(a)).status).toBe("rejected");
+  expect((await state(b)).status).toBe("accepted");
+});
+test("sin ninguna confirmación no se puede abrir una incidencia", async () => {
+  const { a } = await fixture();
+  await service.act(a, f.author.id, "accept");
+  await expect(
+    service.act(a, f.other.id, "incident", { reason: "Aún no hay entrega" }),
+  ).rejects.toMatchObject({ status: 409 });
+});
+test("el ciclo de confirmación cambia al resolver una incidencia", async () => {
+  const { a } = await fixture();
+  await service.act(a, f.author.id, "accept");
+  expect((await service.details(a, f.author.id)).cycle).toBe("0");
+  await service.act(a, f.author.id, "confirm");
+  await service.act(a, f.other.id, "incident", { reason: "Falta la entrega" });
+  const incidentId = (await service.details(a, f.other.id)).incidents[0].id;
+  await service.act(a, f.other.id, "agree", { incidentId });
+  await service.act(a, f.author.id, "agree", { incidentId });
+  expect(String((await service.details(a, f.author.id)).cycle)).toBe(
+    String(incidentId),
+  );
+});
+test("el motivo del rechazo y de la incidencia queda en la actividad", async () => {
+  const { a, b } = await fixture();
+  await service.act(a, f.author.id, "reject", {
+    reason: "No coincide el color",
+  });
+  await service.act(b, f.author.id, "accept");
+  await service.act(b, f.author.id, "confirm");
+  await service.act(b, g.other.id, "incident", {
+    reason: "No he recibido nada",
+  });
+  const reason = async (id, action) =>
+    (
+      await f.pool.query(
+        "SELECT details->>'reason' AS reason FROM activity_events WHERE claim_id=$1 AND action=$2",
+        [id, action],
+      )
+    ).rows[0]?.reason;
+  expect(await reason(a, "rejected")).toBe("No coincide el color");
+  expect(await reason(b, "incident")).toBe("No he recibido nada");
+});
