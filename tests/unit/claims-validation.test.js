@@ -71,3 +71,19 @@ test("conserva solo entradas de texto del formulario", () => {
     claimFormValues({ description: "x".repeat(3000) }).description,
   ).toHaveLength(2100);
 });
+test("con fecha conocida se conservan las fechas y «hasta» toma «desde» si falta", () => {
+  const known = (lost_from, lost_until) =>
+    schema.parse(
+      validClaim({ date_unknown: undefined, lost_from, lost_until }),
+    );
+  expect(known("2026-11-01", "")).toMatchObject({
+    date_unknown: false,
+    lost_from: "2026-11-01",
+    lost_until: "2026-11-01",
+  });
+  expect(known("2026-11-01", "2026-11-05")).toMatchObject({
+    lost_from: "2026-11-01",
+    lost_until: "2026-11-05",
+  });
+  expect(known("2026-11-03", "2026-11-03").lost_until).toBe("2026-11-03");
+});

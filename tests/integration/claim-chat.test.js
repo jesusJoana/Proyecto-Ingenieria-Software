@@ -189,3 +189,16 @@ test("parámetros de paginación y rutas malformadas se rechazan", async () => {
   await f.author.agent.get("/reclamaciones?page=-1").expect(400);
   await f.author.agent.get(`/reclamaciones/${id}/archivos/invalid`).expect(404);
 });
+test("la descarga de un adjunto privado no se puede ejecutar en el navegador", async () => {
+  const { id } = await fixture([pdf()]);
+  const key = (await service.evidence(id, f.other.id))[0].storage_key;
+  const r = await f.author.agent
+    .get(`/reclamaciones/${id}/archivos/${key}`)
+    .expect(200);
+  expect(r.headers["content-type"]).toMatch(/^application\/pdf/);
+  expect(r.headers["x-content-type-options"]).toBe("nosniff");
+  expect(r.headers["content-security-policy"]).toBe(
+    "sandbox; default-src 'none'",
+  );
+  expect(r.headers["content-disposition"]).toMatch(/^attachment/);
+});
