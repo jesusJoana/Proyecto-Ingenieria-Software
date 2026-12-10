@@ -206,7 +206,17 @@ Los escenarios `@manual` necesitan algo que no se puede automatizar desde fuera 
 3. Escribir los pasos en `features/steps/` reutilizando las personas de `environment.py`. Ejecutar hasta que pasen (verde). Commit `test:` en verde.
 4. Añadir el `.feature` a la línea «Pruebas» de la historia en el backlog.
 
-### 8.4. Si falla
+### 8.4. Escenarios simultáneos
+
+«Aceptaciones simultáneas» (HU-25) y «Confirmaciones simultáneas» (HU-26) comprueban que dos acciones a la vez no dejan el hallazgo en un estado imposible (dos reclamaciones aceptadas, o una entrega completada dos veces). ReFind se protege con tres capas: el bloqueo `FOR UPDATE` de `src/delivery/service.js`, el índice único `claims_one_recipient` y el trigger `check_found_workflow` (migración 012). Mientras quede una, el resultado es correcto.
+
+Dos peticiones lanzadas a la vez no siempre coinciden en el servidor: a veces una termina antes de que empiece la otra. Por eso cada escenario **repite la acción simultánea en 20 hallazgos distintos** (`RONDAS` en `features/steps/devolucion.py`) y comprueba todos; si falla, el mensaje dice en qué ronda.
+
+**Comprobación (10/12/2026, prueba de mutación).** Sin las tres protecciones, con una sola ronda los escenarios fallaban solo 1 o 2 veces de cada 6. Con 20 rondas fallan **10 de 10** veces cada uno; con las protecciones, pasan siempre. Los dos tardan unos 10 segundos.
+
+Behave no puede comprobar cada capa por separado, porque solo ve lo que ve el usuario. Eso corresponde a las pruebas de integración.
+
+### 8.5. Si falla
 
 | Mensaje | Causa | Solución |
 | --- | --- | --- |
