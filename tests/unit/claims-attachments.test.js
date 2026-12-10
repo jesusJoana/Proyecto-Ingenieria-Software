@@ -4,6 +4,7 @@ import {
   validateAttachment,
   attachmentPath,
   saveAttachments,
+  removeAttachments,
   MAX_BYTES,
 } from "../../src/claims/attachments.js";
 import { pdf } from "../helpers/claim-fixtures.js";
@@ -52,4 +53,34 @@ test("rutas confinadas y límite de cantidad", async () => {
     attachmentPath("12345678-1234-1234-1234-123456789abc", "otro"),
   ).toThrow();
   await expect(saveAttachments([1, 2, 3, 4], "test")).rejects.toThrow("tres");
+});
+test("cada rechazo da su motivo: vacío, demasiado grande o PDF sin estructura", async () => {
+  const pdfFile = (buffer) => ({
+    originalname: "x.pdf",
+    mimetype: "application/pdf",
+    buffer,
+  });
+  for (const buffer of [Buffer.alloc(0), Buffer.alloc(MAX_BYTES + 1)])
+    await expect(validateAttachment(pdfFile(buffer))).rejects.toThrow(
+      "Cada archivo debe contener datos y ocupar como máximo 5 MB.",
+    );
+  for (const text of ["Texto cualquiera\n%%EOF", "%PDF-1.4\nsin final"])
+    await expect(
+      validateAttachment(pdfFile(Buffer.from(text))),
+    ).rejects.toThrow("El archivo no tiene una estructura PDF reconocible.");
+  for (const text of ["%PDF-1.7\n%%EOF", "%PDF-2.0\n%%EOF"])
+    await expect(
+      validateAttachment(pdfFile(Buffer.from(text))),
+    ).resolves.toMatchObject({
+      mime_type: "application/pdf",
+    });
+});
+test("se admiten exactamente tres archivos", async () => {
+  const tres = [1, 2, 3].map((n) => file({ ...pdf(), name: `prueba${n}.pdf` }));
+  const saved = await saveAttachments(tres, "test");
+  try {
+    expect(saved).toHaveLength(3);
+  } finally {
+    await removeAttachments(saved, "test");
+  }
 });
