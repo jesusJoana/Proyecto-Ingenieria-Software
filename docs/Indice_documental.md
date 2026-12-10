@@ -20,6 +20,7 @@ Referencia de lectura y mantenimiento del sistema a 29/11/2026. Cada asunto tien
 | [Requisitos.xlsx](Requisitos.xlsx) | Identificadores, prioridad, referencias a apartados de especificación, planificación, seguimiento y trazabilidad | Equipo |
 | [Backlog e historias de usuario](Backlog_historias_ReFind.md) | Épicas, features, historias con criterios Dado/Cuando/Entonces, estimación, prioridad, iteraciones, velocidad y cobertura de requisitos | Equipo y responsable de aceptación |
 | [Tarjetas CRC](Tarjetas_CRC_ReFind.md) | Responsabilidades y colaboradores de cada componente del código | Desarrolladores |
+| [Diagrama de clases](Diagrama_clases_ReFind.md) | Clases de dominio con atributos, multiplicidades y estados, y clases de diseño (servicios) con sus operaciones | Desarrolladores |
 | [Diseño de la aplicación](Diseno_sistema_ReFind.md) | Entorno, librerías, arquitectura, subsistemas, componentes, interfaces, datos, seguridad y decisiones técnicas | Desarrolladores |
 | [Pruebas del sistema](Pruebas_sistema_ReFind.md) | Índice de requisitos → casos concretos → archivo/título/línea; unitarias, componentes, integración, E2E y aceptación; resultados y evidencias | Desarrolladores y responsable de aceptación |
 | [Entorno base completo](Manual_entorno_ReFind.md) | Referencia de herramientas e instalación; distingue preparación inicial de clon | Responsable del entorno |
