@@ -161,6 +161,8 @@ erDiagram
 
 El diagrama resume el dominio principal, no todas las columnas del esquema. Una notificación tiene exactamente un origen: evento del hallazgo o respuesta del foro. `public_found_objects` excluye datos reservados y hallazgos devueltos/retirados; la vista no reemplaza los permisos HTTP. Las tablas históricas de publicaciones, intercambios y valoraciones se conservan sin reactivar sus antiguos recorridos.
 
+El [diagrama de clases](Diagrama_clases_ReFind.md) muestra este mismo dominio como clases UML, con atributos, multiplicidades y estados, junto con los servicios que lo manejan.
+
 ### 6.2. Integridad y concurrencia
 
 Las reclamaciones activas (`pending`, `waiting`, `accepted`) son únicas por persona y objeto; un hallazgo solo admite una aceptación/completado. Las operaciones bloquean el hallazgo y comprueban el estado dentro de la transacción. Las restricciones diferidas comprueban al finalizar la transacción la coherencia entre hallazgo y reclamación.
